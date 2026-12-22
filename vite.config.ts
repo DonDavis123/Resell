@@ -39,6 +39,21 @@ export default defineConfig({
             ],
           },
         ],
+        screenshots: [
+          {
+            src: "/screenshots/mobile.png",
+            sizes: "780x1688",
+            type: "image/png",
+            label: "ReSell on phone",
+          },
+          {
+            src: "/screenshots/wide.png",
+            sizes: "1280x720",
+            type: "image/png",
+            form_factor: "wide",
+            label: "ReSell on desktop",
+          },
+        ],
       },
     }),
   ],

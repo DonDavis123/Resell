@@ -59,7 +59,7 @@ export default function Home() {
           <select id="category" value={category} onChange={e => setCategory(e.target.value as CategoryFilter)}
             className="mt-1 w-full truncate rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold">
             <option value="All">All categories</option>
-            {categories.map(c => <option key={c} value={c}>{c}: {categoryInfo[c].description}</option>)}
+            
           </select>
         </div>
 
