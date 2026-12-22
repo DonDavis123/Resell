@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { Home as HomeIcon, Heart, Plus } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
-import { categories, products } from '../data/products'
-import type { CategoryName, Product, SortKey } from '../types'
+import { products } from '../data/products'
+import { categories, categoryInfo } from '../data/categories'
+import type { CategoryFilter, Product, SortKey } from '../types'
 import NewAd from './NewAd'
 
 function loadSaved(): number[] {
@@ -18,7 +19,7 @@ const sorters: Record<SortKey, (a: Product, b: Product) => number> = {
 
 export default function Home() {
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState<CategoryName>('All')
+  const [category, setCategory] = useState<CategoryFilter>('All')
   const [sort, setSort] = useState<SortKey>('nearest')
   const [saved, setSaved] = useState(loadSaved)
   const [savedOnly, setSavedOnly] = useState(false)
@@ -53,15 +54,14 @@ export default function Home() {
           </button>
         </section>
 
-        <section aria-label="Categories" className="mt-6 grid grid-cols-3 gap-3 md:grid-cols-6">
-          {categories.map(({ name, icon: Icon, tint }) => (
-            <button key={name} onClick={() => setCategory(name)} aria-pressed={category === name}
-              className={`flex flex-col items-center gap-2 rounded-2xl border-2 bg-white p-3 text-sm font-bold ${category === name ? 'border-teal-700' : 'border-transparent'}`}>
-              <span className={`rounded-full p-3 ${tint}`}><Icon size={24} aria-hidden="true" /></span>
-              {name}
-            </button>
-          ))}
-        </section>
+        <div className="mt-6 md:max-w-md">
+          <label htmlFor="category" className="text-sm font-bold">Category</label>
+          <select id="category" value={category} onChange={e => setCategory(e.target.value as CategoryFilter)}
+            className="mt-1 w-full truncate rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold">
+            <option value="All">All categories</option>
+            {categories.map(c => <option key={c} value={c}>{c}: {categoryInfo[c].description}</option>)}
+          </select>
+        </div>
 
 
         <div className="mb-4 mt-8 flex items-center justify-between gap-3">
