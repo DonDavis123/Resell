@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
 import { categories, products } from '../data/products'
 import type { CategoryName, Product, SortKey } from '../types'
+import NewAd from './NewAd'
 
 function loadSaved(): number[] {
   try { return JSON.parse(localStorage.getItem('saved') ?? '[]') as number[] } catch { return [] }
@@ -61,6 +62,8 @@ export default function Home() {
             </button>
           ))}
         </section>
+
+        <NewAd/>
 
         <div className="mb-4 mt-8 flex items-center justify-between gap-3">
           <h2 className="text-xl font-extrabold">{savedOnly ? 'Saved items' : 'Fresh near you'}</h2>
