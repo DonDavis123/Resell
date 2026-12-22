@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react'
-import { categories, categoryInfo } from '../data/categories'
+import { categories } from '../data/categories'
 
 const field = 'mt-1 w-full rounded-lg border border-gray-300 p-3'
 
@@ -28,7 +28,7 @@ export default function NewAd() {
         Category
         <select name="category" required defaultValue="" className={field}>
           <option value="" disabled>Choose one</option>
-          {categories.map((c) => <option key={c} value={c}>{c}: {categoryInfo[c].description}</option>)}
+          {categories.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
       </label>
 
