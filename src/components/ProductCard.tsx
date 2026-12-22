@@ -1,5 +1,5 @@
 import { Heart } from 'lucide-react'
-import { categories } from '../data/products'
+import { categoryInfo } from '../data/categories'
 import type { Product } from '../types'
 
 interface ProductCardProps {
@@ -9,7 +9,7 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, saved, onToggle }: ProductCardProps) {
-  const { icon: Icon, tint } = categories.find(c => c.name === product.category)!
+  const { icon: Icon, tint } = categoryInfo[product.category]
   return (
     <article className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white hover:shadow-lg">
       {product.image
