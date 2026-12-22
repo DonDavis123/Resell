@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 export const categories = [
   'Phones', 'Electronics', 'Home Appliances', 'Furniture',
   'Books', 'Cycles', 'Fashion', 'Other',
-] as const
+]
 
 export type Category = (typeof categories)[number]
 
