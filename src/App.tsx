@@ -9,6 +9,7 @@ import UpdatePrompt from "./components/UpdatePrompt";
 import PendingSync from "./components/PendingSync";
 import { syncPendingAds } from "./lib/sync";
 import MyAds from "./pages/MyAds";
+import EditAd from "./pages/EditAd";
 
 export default function App() {
   // undefined = still checking, null = logged out
@@ -56,6 +57,10 @@ export default function App() {
         <Route
           path="/my-ads"
           element={session ? <MyAds /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/my-ads/:id/edit"
+          element={session ? <EditAd /> : <Navigate to="/login" replace />}
         />
         <Route
           path="*"
