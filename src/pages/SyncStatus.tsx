@@ -3,9 +3,10 @@ import { db } from '../db'
 
 export default function SyncStatus() {
   const ads = useLiveQuery(() => db.pendingAds.orderBy('createdAt').reverse().toArray())
+  const edits = useLiveQuery(() => db.pendingEdits.count())
 
   if (!ads) return <p>Loading...</p>
-  if (ads.length === 0) return <p>Nothing is waiting to upload.</p>
+  if (ads.length === 0) return <p>{edits ? `${edits} edit(s) waiting to sync` : 'Nothing is waiting to upload.'}</p>
 
   return (
     <ul className="space-y-3">

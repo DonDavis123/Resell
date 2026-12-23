@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { saveEdit } from '../lib/sync'
 
 type Ad = { id: string; title: string; price: number; status: string; ad_images: { image_url: string }[] }
 
@@ -27,8 +28,7 @@ export default function MyAds() {
   }, [])
 
   async function markSold(id: string) {
-    const { error } = await supabase.from('ads').update({ status: 'sold' }).eq('id', id)
-    if (error) return alert(error.message)
+    await saveEdit(id, { status: 'sold' })
     setAds((list) => list.map((ad) => (ad.id === id ? { ...ad, status: 'sold' } : ad)))
   }
 
