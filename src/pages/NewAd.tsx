@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import ImageUploader from '../components/ImageUploader'
 import { categories } from '../data/categories'
+import { areas } from '../data/areas'
 import { db } from '../db'
 import { syncPendingAds } from '../lib/sync'
 import { compressImage } from '../utils/imageHelpers'
@@ -86,9 +87,12 @@ export default function NewAd() {
         </select>
       </label>
 
-      <label className="block">
+            <label className="block">
         Location area
-        <input name="location" required placeholder="e.g. Kakkanad" className={field} />
+        <select name="location" required defaultValue="" className={field}>
+          <option value="" disabled>Choose one</option>
+          {Object.keys(areas).map((a) => <option key={a}>{a}</option>)}
+        </select>
       </label>
 
       <label className="block">
