@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { saveEdit } from '../lib/sync'
+import { db } from '../db'
 
 type Ad = { id: string; title: string; price: number; status: string; ad_images: { image_url: string }[] }
 
@@ -14,6 +16,7 @@ export default function MyAds() {
       const userId = auth.session?.user.id
       if (!userId) return
 
+      const pending = await db.pendingEdits.toArray()
       const { data, error } = await supabase
         .from('ads')
         .select('id, title, price, status, ad_images(image_url)')
@@ -21,7 +24,7 @@ export default function MyAds() {
         .order('created_at', { ascending: false })
 
       if (error) return setMessage('Could not load your ads. Check your connection.')
-      setAds(data)
+      setAds(data.map((ad) => ({ ...ad, ...pending.find((e) => e.id === ad.id)?.changes })))
       setMessage(data.length ? '' : 'You have no ads yet.')
     }
     load()
@@ -55,6 +58,9 @@ export default function MyAds() {
               <p className="font-semibold">{ad.title}</p>
               <p>₹{ad.price} · {ad.status}</p>
               <div className="mt-2 flex gap-4">
+                <Link to={`/my-ads/${ad.id}/edit`} aria-label={`Edit ${ad.title}`} className="text-teal-700">
+                  Edit
+                </Link>
                 {ad.status !== 'sold' && (
                   <button type="button" aria-label={`Mark ${ad.title} as sold`} onClick={() => markSold(ad.id)} className="text-teal-700">
                     Mark sold
