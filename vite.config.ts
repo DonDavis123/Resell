@@ -39,6 +39,12 @@ export default defineConfig({
             ],
           },
         ],
+        share_target: {
+          action: "/share-target",
+          method: "POST",
+          enctype: "multipart/form-data",
+          params: { files: [{ name: "photos", accept: ["image/*"] }] },
+        },
         screenshots: [
           {
             src: "/screenshots/mobile.png",

@@ -7,6 +7,7 @@ import { products } from '../data/products'
 import { categories } from '../data/categories'
 import type { CategoryFilter, Product, SortKey } from '../types'
 
+
 function loadSaved(): number[] {
   try { return JSON.parse(localStorage.getItem('saved') ?? '[]') as number[] } catch { return [] }
 }
