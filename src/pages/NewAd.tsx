@@ -4,6 +4,7 @@ import ImageUploader from '../components/ImageUploader'
 import { categories } from '../data/categories'
 import { db } from '../db'
 import { syncPendingAds } from '../lib/sync'
+import { compressImage } from '../utils/imageHelpers'
 
 const field = 'mt-1 w-full rounded-lg border border-gray-300 p-3'
 

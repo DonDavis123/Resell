@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
 import type { Session } from '@supabase/supabase-js'
@@ -9,9 +10,10 @@ import UpdatePrompt from './components/UpdatePrompt'
 import PendingSync from './components/PendingSync'
 import { syncPendingAds } from './lib/sync'
 
+
 export default function App() {
   // undefined = still checking, null = logged out
-  const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
@@ -19,12 +21,12 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    syncPendingAds() // on app start, and again after logging in
-    window.addEventListener('online', syncPendingAds) // on reconnect
-    return () => window.removeEventListener('online', syncPendingAds)
-  }, [session?.user.id])
+    syncPendingAds(); // on app start, and again after logging in
+    window.addEventListener("online", syncPendingAds); // on reconnect
+    return () => window.removeEventListener("online", syncPendingAds);
+  }, [session?.user.id]);
 
-  if (session === undefined) return <p className="p-6">Loading…</p>
+  if (session === undefined) return <p className="p-6">Loading…</p>;
 
   return (
     <BrowserRouter>
@@ -37,5 +39,5 @@ export default function App() {
       <UpdatePrompt />
       <PendingSync />
     </BrowserRouter>
-  )
+  );
 }

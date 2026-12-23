@@ -11,3 +11,19 @@ registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')))
 self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') self.skipWaiting() // for the update prompt
 })
+
+registerRoute(
+  ({ url }) => url.pathname === '/share-target',
+  async ({ request }) => {
+    const form = await request.formData()
+    const files = form.getAll('photos').filter((f): f is File => f instanceof File).slice(0, 5)
+
+    await caches.delete('shared-photos') // clear any old ones
+    const cache = await caches.open('shared-photos')
+    await Promise.all(files.map((file, i) =>
+      cache.put(`/shared/${i}`, new Response(file, { headers: { 'Content-Type': file.type } })),
+    ))
+    return Response.redirect('/new', 303) // open the New Ad form
+  },
+  'POST',
+)
