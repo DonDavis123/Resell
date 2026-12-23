@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import { db, type PendingAd } from '../db'
+import { db, type PendingAd, type AdChanges } from '../db'
 
 const BUCKET = 'product-images'
 let running = false // stops two uploads running at once
@@ -28,9 +28,15 @@ async function uploadAd(ad: PendingAd, userId: string) {
       const saved = await supabase.from('ad_images').insert({ ad_id: ad.id, image_url: url })
       if (saved.error) throw saved.error
     }
-    
+
     await db.pendingAds.update(ad.id, { uploaded: i + 1 })
   }
+}
+
+export async function saveEdit(id: string, changes: AdChanges) {
+  const old = await db.pendingEdits.get(id)
+  await db.pendingEdits.put({ id, changes: { ...old?.changes, ...changes }, savedAt: Date.now() })
+  syncPendingAds()
 }
 
 export async function syncPendingAds() {
@@ -49,6 +55,16 @@ export async function syncPendingAds() {
         console.error('Upload failed:', ad.title, error)
         await db.pendingAds.update(ad.id, { uploaded: undefined }) // back to "Waiting"
       }
+    }
+
+    for (const edit of await db.pendingEdits.toArray()) {
+      const { error } = await supabase.from('ads').update(edit.changes).eq('id', edit.id)
+      if (error) {
+        console.error('Edit failed:', error)
+        continue
+      }
+      const latest = await db.pendingEdits.get(edit.id)
+      if (latest?.savedAt === edit.savedAt) await db.pendingEdits.delete(edit.id) // keep newer edits
     }
   } finally {
     running = false

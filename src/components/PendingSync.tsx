@@ -4,7 +4,7 @@ import { db } from '../db'
 import SyncStatus from '../pages/SyncStatus'
 
 export default function PendingSync() {
-  const count = useLiveQuery(() => db.pendingAds.count())
+  const count = useLiveQuery(async () => (await db.pendingAds.count()) + (await db.pendingEdits.count()))
   const dialog = useRef<HTMLDialogElement>(null)
 
   return (

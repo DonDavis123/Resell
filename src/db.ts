@@ -12,8 +12,13 @@ export type PendingAd = {
   uploaded?: number // photos uploaded so far, only set while uploading
 }
 
+export type AdChanges = { title?: string; price?: number; location?: string; description?: string; status?: string }
+export type PendingEdit = { id: string; changes: AdChanges; savedAt: number } // id = ad id
+
 export const db = new Dexie('resell') as Dexie & {
   pendingAds: EntityTable<PendingAd, 'id'>
+  pendingEdits: EntityTable<PendingEdit, 'id'>
 }
 
-db.version(1).stores({ pendingAds: 'id, createdAt' }) // the fields we search by
+db.version(1).stores({ pendingAds: 'id, createdAt' })
+db.version(2).stores({ pendingEdits: 'id' })
