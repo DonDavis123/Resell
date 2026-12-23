@@ -1,4 +1,5 @@
 import { Search, Heart, Plus, MapPin } from 'lucide-react'
+import AuthButton from './Authbutton'
 
 interface NavbarProps {
   search: string
@@ -22,7 +23,10 @@ export default function Navbar({ search, onSearch, savedCount, savedOnly, onSave
             placeholder="Search phones, furniture, books" aria-label="Search items"
             className="w-full bg-transparent outline-none" />
         </label>
-        <div className="ml-auto hidden items-center gap-3 md:flex">
+        <div className="ml-auto md:ml-0">
+          <AuthButton />
+        </div>
+        <div className="hidden items-center gap-3 md:flex">
           <button onClick={onSaved} aria-pressed={savedOnly}
             className={`flex items-center gap-2 rounded-xl px-3 py-2.5 font-semibold ${savedOnly ? 'bg-teal-50 text-teal-800' : 'hover:bg-slate-100'}`}>
             <Heart size={18} aria-hidden="true" /> Saved ({savedCount})
