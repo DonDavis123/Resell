@@ -21,7 +21,7 @@ export default function Home() {
   const [sort, setSort] = useState<SortKey>('nearest')
   const [myArea, setMyArea] = useState(savedArea)
   const categories = useCategories()
-  const products = useAds()
+  const products = useAds(search) // search runs in Supabase
 
   // IDs of favourite ads, updates by itself
   const saved = useLiveQuery(() => db.favourites.toCollection().primaryKeys()) ?? []
@@ -44,8 +44,7 @@ export default function Home() {
   }
 
   const shown = products
-    .filter(p => (category === 'All' || p.category === category)
-      && p.title.toLowerCase().includes(search.toLowerCase()))
+    .filter(p => category === 'All' || p.category === category)
     .sort(sorters[sort])
 
   const tab = 'flex flex-col items-center gap-1 py-2 text-xs font-semibold'
