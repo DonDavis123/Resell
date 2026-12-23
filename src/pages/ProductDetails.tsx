@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { supabase } from '../lib/supabase'
+import AdChats from '../components/AdChats'
 
 type Details = {
   seller_id: string
@@ -25,7 +26,19 @@ export default function ProductDetails() {
   const [photo, setPhoto] = useState(0)
   const [message, setMessage] = useState('Loading...')
 
-    async function startChat() {
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id))
+    supabase.from('ads')
+      .select('seller_id, title, price, description, location, status, created_at, categories(name), ad_images(image_url)')
+      .eq('id', id)
+      .single()
+      .then(({ data, error }) => {
+        if (error) return setMessage('Could not load this ad. Check your connection.')
+        setAd(data as unknown as Details)
+      })
+  }, [id])
+
+  async function startChat() {
     if (!ad || !userId) return
     let { data, error } = await supabase.from('chats').select('id')
       .eq('ad_id', id).eq('buyer_id', userId).limit(1).maybeSingle()
@@ -38,18 +51,6 @@ export default function ProductDetails() {
     if (error || !data) return alert('Could not open the chat. Check your connection.')
     navigate(`/chat/${data.id}`)
   }
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id))
-    supabase.from('ads')
-      .select('seller_id, title, price, description, location, status, created_at, categories(name), ad_images(image_url)')
-      .eq('id', id)
-      .single()
-      .then(({ data, error }) => {
-        if (error) return setMessage('Could not load this ad. Check your connection.')
-        setAd(data as unknown as Details)
-      })
-  }, [id])
 
   const images = [...(ad?.ad_images ?? [])].sort((a, b) => a.image_url.localeCompare(b.image_url))
   const isMine = ad?.seller_id === userId
@@ -103,12 +104,14 @@ export default function ProductDetails() {
               <p className="whitespace-pre-line text-sm">{ad.description || 'No description.'}</p>
             </section>
 
+            {isMine && <AdChats adId={id} />}
+
             {isMine ? (
               <Link to={`/my-ads/${id}/edit`} className="block rounded-xl bg-teal-800 p-3 text-center font-bold text-white">
                 Edit your ad
               </Link>
             ) : (
-                            <button type="button" onClick={startChat} className="w-full rounded-xl bg-teal-800 p-3 font-bold text-white">
+              <button type="button" onClick={startChat} className="w-full rounded-xl bg-teal-800 p-3 font-bold text-white">
                 Chat with seller
               </button>
             )}

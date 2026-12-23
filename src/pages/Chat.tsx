@@ -1,15 +1,23 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { supabase } from '../lib/supabase'
 
 type Message = { id: string; sender_id: string; message: string; created_at: string }
 
 export default function Chat() {
   const { chatId = '' } = useParams()
+  const navigate = useNavigate()
+  const { key } = useLocation()
   const [messages, setMessages] = useState<Message[]>([])
   const [userId, setUserId] = useState<string>()
   const [text, setText] = useState('')
   const bottom = useRef<HTMLDivElement>(null)
+
+  // key is "default" when the chat was the first page opened (e.g. from a notification)
+  function goBack() {
+    if (key === 'default') navigate('/chats')
+    else navigate(-1)
+  }
 
   // adds messages without repeating any, oldest first
   function add(incoming: Message[]) {
@@ -23,7 +31,7 @@ export default function Chat() {
     supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id))
 
     const channel = supabase
-            .channel(`chat-${chatId}-${crypto.randomUUID()}`)
+      .channel(`chat-${chatId}-${crypto.randomUUID()}`)
       .on('postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `chat_id=eq.${chatId}` },
         (payload) => add([payload.new as Message]))
@@ -36,7 +44,7 @@ export default function Chat() {
     return () => { supabase.removeChannel(channel) }
   }, [chatId])
 
-    useEffect(() => {
+  useEffect(() => {
     bottom.current?.scrollIntoView()
   }, [messages])
 
@@ -56,7 +64,7 @@ export default function Chat() {
 
   return (
     <main className="mx-auto flex h-dvh max-w-2xl flex-col p-4">
-            <Link to="/chats" className="text-teal-700">← My Chats</Link>
+      <button type="button" onClick={goBack} className="self-start text-teal-700">← Back</button>
       <ul aria-live="polite" className="flex-1 space-y-2 overflow-y-auto py-3">
         {messages.map((m) => (
           <li key={m.id} className={`w-fit max-w-[80%] rounded-2xl px-4 py-2 ${m.sender_id === userId ? 'ml-auto bg-teal-700 text-white' : 'bg-slate-100'}`}>
