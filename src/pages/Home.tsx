@@ -4,24 +4,24 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Home as HomeIcon, Plus, User } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
+import { areas, kmBetween } from '../data/areas'
 import { db } from '../db'
 import { useAds } from '../lib/useAds'
 import { useCategories } from '../lib/useCategories'
 import type { CategoryFilter, Product, SortKey } from '../types'
 
-const sorters: Record<SortKey, (a: Product, b: Product) => number> = {
-  newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
-  low: (a, b) => a.price - b.price,
-  high: (a, b) => b.price - a.price,
+function savedArea() {
+  const area = localStorage.getItem('area')
+  return area && area in areas ? area : 'Thrissur Town'
 }
 
 export default function Home() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<CategoryFilter>('All')
-  const [sort, setSort] = useState<SortKey>('newest')
+  const [sort, setSort] = useState<SortKey>('nearest')
+  const [myArea, setMyArea] = useState(savedArea)
   const categories = useCategories()
   const products = useAds()
-
 
   // IDs of favourite ads, updates by itself
   const saved = useLiveQuery(() => db.favourites.toCollection().primaryKeys()) ?? []
@@ -31,16 +31,29 @@ export default function Home() {
       ? db.favourites.delete(p.id)
       : db.favourites.put({ id: p.id, title: p.title, price: p.price, location: p.area })
 
+  function changeArea(area: string) {
+    setMyArea(area)
+    localStorage.setItem('area', area)
+  }
+
+  const sorters: Record<SortKey, (a: Product, b: Product) => number> = {
+    nearest: (a, b) => kmBetween(myArea, a.area) - kmBetween(myArea, b.area),
+    newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
+    low: (a, b) => a.price - b.price,
+    high: (a, b) => b.price - a.price,
+  }
+
   const shown = products
     .filter(p => (category === 'All' || p.category === category)
       && p.title.toLowerCase().includes(search.toLowerCase()))
     .sort(sorters[sort])
 
   const tab = 'flex flex-col items-center gap-1 py-2 text-xs font-semibold'
+  const select = 'mt-1 w-full truncate rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold'
 
   return (
     <div className="min-h-screen pb-20 md:pb-0">
-            <Navbar search={search} onSearch={setSearch} />
+      <Navbar search={search} onSearch={setSearch} />
 
       <main className="mx-auto max-w-[1440px] px-4 lg:px-10">
         <section className="mt-4 flex flex-col items-start justify-between gap-4 rounded-3xl bg-teal-900 p-6 text-white md:flex-row md:items-center lg:p-10">
@@ -53,19 +66,27 @@ export default function Home() {
           </Link>
         </section>
 
-        <div className="mt-6 md:max-w-md">
-          <label htmlFor="category" className="text-sm font-bold">Category</label>
-          <select id="category" value={category} onChange={e => setCategory(e.target.value)}
-            className="mt-1 w-full truncate rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold">
-            <option value="All">All categories</option>
-            {categories.map(c => <option key={c} value={c}>{c}</option>)}
-          </select>
+        <div className="mt-6 grid gap-3 md:max-w-2xl md:grid-cols-2">
+          <label className="text-sm font-bold">
+            Your area
+            <select value={myArea} onChange={e => changeArea(e.target.value)} className={select}>
+              {Object.keys(areas).map(a => <option key={a}>{a}</option>)}
+            </select>
+          </label>
+          <label className="text-sm font-bold">
+            Category
+            <select value={category} onChange={e => setCategory(e.target.value)} className={select}>
+              <option value="All">All categories</option>
+              {categories.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
         </div>
 
         <div className="mb-4 mt-8 flex items-center justify-between gap-3">
           <h2 className="text-xl font-extrabold">Fresh near you</h2>
           <select value={sort} onChange={e => setSort(e.target.value as SortKey)} aria-label="Sort items"
             className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">
+            <option value="nearest">Nearest first</option>
             <option value="newest">Newest first</option>
             <option value="low">Price: low to high</option>
             <option value="high">Price: high to low</option>

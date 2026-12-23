@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { supabase } from "../lib/supabase";
 import { saveEdit } from "../lib/sync";
+import { areas } from '../data/areas'
 import { AVAILABLE, db, type AdChanges } from "../db";
 
 
@@ -69,14 +70,12 @@ export default function EditAd() {
           className={field}
         />
       </label>
-      <label className="block">
-        Location area
-        <input
-          name="location"
-          required
-          defaultValue={ad.location}
-          className={field}
-        />
+            <label className="block">Location area
+        <select name="location" required className={field}
+          defaultValue={ad.location && ad.location in areas ? ad.location : ''}>
+          <option value="" disabled>Choose one</option>
+          {Object.keys(areas).map((a) => <option key={a}>{a}</option>)}
+        </select>
       </label>
       <label className="block">
         Description
