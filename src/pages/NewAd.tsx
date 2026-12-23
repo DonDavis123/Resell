@@ -1,18 +1,42 @@
-import type { FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import ImageUploader from '../components/ImageUploader'
 import { categories } from '../data/categories'
+import { db } from '../db'
 
 const field = 'mt-1 w-full rounded-lg border border-gray-300 p-3'
 
 export default function NewAd() {
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault() // stops the page from reloading
-    const data = Object.fromEntries(new FormData(e.currentTarget))
-    console.log({ ...data, price: Number(data.price) }) // saving comes later
+  const [photos, setPhotos] = useState<File[]>([])
+
+    async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const form = e.currentTarget
+    const data = new FormData(form)
+
+    try {
+      await db.pendingAds.add({
+        id: crypto.randomUUID(), // stays the same if an upload is retried
+        title: String(data.get('title')),
+        price: Number(data.get('price')),
+        category: String(data.get('category')),
+        location: String(data.get('location')),
+        description: String(data.get('description')),
+        photos,
+        createdAt: Date.now(),
+      })
+      form.reset()
+      setPhotos([])
+      alert('Ad saved on this device')
+    } catch {
+      alert('Could not save the ad. Please try again.')
+    }
   }
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-md space-y-4 p-4">
       <h1 className="text-2xl font-bold">Sell an item</h1>
+
+      <ImageUploader files={photos} onChange={setPhotos} />
 
       <label className="block">
         Title

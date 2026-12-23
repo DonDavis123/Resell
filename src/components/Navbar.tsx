@@ -1,5 +1,5 @@
 import { Search, Heart, Plus, MapPin } from 'lucide-react'
-import AuthButton from './Authbutton'
+import AuthButton from './AuthButton'
 
 interface NavbarProps {
   search: string
