@@ -12,18 +12,20 @@ export default function App() {
   // undefined = still checking, null = logged out
   const [session, setSession] = useState<Session | null | undefined>(undefined)
 
-  useEffect(() => {
+    useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
 
-  if (session === undefined) return <p className="p-6">Loading…</p>
-
-    useEffect(() => {
-    syncPendingAds() // on app start
+  useEffect(() => {
+    syncPendingAds() // on app start, and again after logging in
     window.addEventListener('online', syncPendingAds) // on reconnect
     return () => window.removeEventListener('online', syncPendingAds)
-  }, [])
+  }, [session?.user.id])
+
+  if (session === undefined) return <p className="p-6">Loading…</p>
+
+  
   return (
     <BrowserRouter>
       <Routes>
