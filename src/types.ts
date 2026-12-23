@@ -1,5 +1,5 @@
 export type CategoryFilter = string
-export type SortKey = 'nearest' | 'newest' | 'low' | 'high'
+export type SortKey = 'nearest' | 'newest'
 
 export interface Product {
   id: string
