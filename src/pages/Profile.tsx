@@ -1,0 +1,62 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import type { User } from '@supabase/supabase-js'
+import { supabase } from '../lib/supabase'
+import { db } from '../db'
+
+const button = 'block w-full rounded-lg border border-gray-300 p-3 text-center'
+const mb = (bytes = 0) => (bytes / 1024 / 1024).toFixed(1) + ' MB'
+
+export default function Profile() {
+  const [user, setUser] = useState<User>()
+  const [usage, setUsage] = useState('Not available on this browser')
+  const [persisted, setPersisted] = useState<boolean>()
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user))
+    // not every browser has these, so check first
+    navigator.storage?.estimate?.().then((e) => setUsage(`${mb(e.usage)} of ${mb(e.quota)}`))
+    navigator.storage?.persisted?.().then(setPersisted)
+  }, [])
+
+  async function protectStorage() {
+    const granted = await navigator.storage.persist()
+    setPersisted(granted)
+    if (!granted) alert('The browser did not allow it yet. Installing the app may help.')
+  }
+
+  async function logOut() {
+    const waiting = (await db.pendingAds.count()) + (await db.pendingEdits.count())
+    if (waiting > 0) return alert('Some changes are still waiting to sync. Go online first.')
+    await supabase.auth.signOut({ scope: 'local' }) // also works offline
+  }
+
+  return (
+    <main className="mx-auto max-w-md space-y-4 p-4">
+      <h1 className="text-2xl font-bold">Profile</h1>
+
+      <section className="rounded-lg border border-gray-300 p-3">
+        <p className="font-semibold">{user?.user_metadata.full_name ?? 'ReSell user'}</p>
+        <p>{user?.email}</p>
+        <p>{user?.user_metadata.phone}</p>
+      </section>
+
+      <Link to="/my-ads" className={button}>My Ads</Link>
+      <Link to="/?saved=1" className={button}>Saved items</Link>
+      <Link to="/new" className={button}>Sell an item</Link>
+
+      <section className="rounded-lg border border-gray-300 p-3">
+        <h2 className="font-semibold">Storage</h2>
+        <p>Used: {usage}</p>
+        {persisted === true && <p>Your saved data is protected.</p>}
+        {persisted === false && (
+          <button type="button" onClick={protectStorage} className="mt-2 text-teal-700">
+            Protect saved data
+          </button>
+        )}
+      </section>
+
+      <button type="button" onClick={logOut} className={button}>Log out</button>
+    </main>
+  )
+}
