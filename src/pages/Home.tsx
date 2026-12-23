@@ -3,16 +3,21 @@ import { Link } from 'react-router'
 import { Home as HomeIcon, Heart, Plus } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
-import { products } from '../data/products'
+import { useAds } from '../lib/useAds'
 import { useCategories } from '../lib/useCategories'
 import type { CategoryFilter, Product, SortKey } from '../types'
 
-function loadSaved(): number[] {
-  try { return JSON.parse(localStorage.getItem('saved') ?? '[]') as number[] } catch { return [] }
+function loadSaved(): string[] {
+  try {
+    const ids = JSON.parse(localStorage.getItem('saved') ?? '[]') as unknown[]
+    return ids.filter((id): id is string => typeof id === 'string') // drops old sample IDs
+  } catch {
+    return []
+  }
 }
 
 const sorters: Record<SortKey, (a: Product, b: Product) => number> = {
-  nearest: (a, b) => a.km - b.km,
+  newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
   low: (a, b) => a.price - b.price,
   high: (a, b) => b.price - a.price,
 }
@@ -20,16 +25,17 @@ const sorters: Record<SortKey, (a: Product, b: Product) => number> = {
 export default function Home() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<CategoryFilter>('All')
-  const [sort, setSort] = useState<SortKey>('nearest')
+  const [sort, setSort] = useState<SortKey>('newest')
   const [saved, setSaved] = useState(loadSaved)
   const [savedOnly, setSavedOnly] = useState(false)
   const categories = useCategories()
+  const products = useAds()
 
   useEffect(() => {
     try { localStorage.setItem('saved', JSON.stringify(saved)) } catch { /* storage blocked */ }
   }, [saved])
 
-  const toggle = (id: number) => setSaved(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id])
+  const toggle = (id: string) => setSaved(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id])
 
   const shown = products
     .filter(p => (category === 'All' || p.category === category)
@@ -68,7 +74,7 @@ export default function Home() {
           <h2 className="text-xl font-extrabold">{savedOnly ? 'Saved items' : 'Fresh near you'}</h2>
           <select value={sort} onChange={e => setSort(e.target.value as SortKey)} aria-label="Sort items"
             className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">
-            <option value="nearest">Nearest first</option>
+            <option value="newest">Newest first</option>
             <option value="low">Price: low to high</option>
             <option value="high">Price: high to low</option>
           </select>
