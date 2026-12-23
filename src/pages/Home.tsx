@@ -53,7 +53,6 @@ export default function Home() {
             Post a free ad
           </button>
         </section>
-        <NewAd/>
 
         <div className="mt-6 md:max-w-md">
           <label htmlFor="category" className="text-sm font-bold">Category</label>
