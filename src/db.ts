@@ -14,6 +14,7 @@ export type PendingAd = {
 
 export type AdChanges = { title?: string; price?: number; location?: string; description?: string; status?: string }
 export type PendingEdit = { id: string; changes: AdChanges; savedAt: number } // id = ad id
+export const AVAILABLE = 'active' // must match the status of an unsold ad
 
 export const db = new Dexie('resell') as Dexie & {
   pendingAds: EntityTable<PendingAd, 'id'>
