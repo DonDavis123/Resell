@@ -14,6 +14,8 @@ async function uploadAd(ad: PendingAd, userId: string) {
   })
   if (error && error.code !== '23505') throw error // 23505 = already uploaded
 
+  await db.pendingAds.update(ad.id, { uploaded: 0 })
+
   for (const [i, photo] of ad.photos.entries()) {
     const path = `${userId}/${ad.id}/${i}.jpg`
     const upload = await supabase.storage.from(BUCKET).upload(path, photo)
@@ -26,6 +28,8 @@ async function uploadAd(ad: PendingAd, userId: string) {
       const saved = await supabase.from('ad_images').insert({ ad_id: ad.id, image_url: url })
       if (saved.error) throw saved.error
     }
+    
+    await db.pendingAds.update(ad.id, { uploaded: i + 1 })
   }
 }
 
@@ -43,6 +47,7 @@ export async function syncPendingAds() {
         await db.pendingAds.delete(ad.id) // only after everything uploaded
       } catch (error) {
         console.error('Upload failed:', ad.title, error)
+        await db.pendingAds.update(ad.id, { uploaded: undefined }) // back to "Waiting"
       }
     }
   } finally {

@@ -11,9 +11,15 @@ export default function SyncStatus() {
     <ul className="space-y-3">
       {ads.map((ad) => (
         <li key={ad.id} className="flex items-center justify-between rounded-lg border border-gray-300 p-3">
-          <div>
+          <div className="flex-1">
             <p className="font-semibold">{ad.title}</p>
-            <p className="text-sm text-gray-600">₹{ad.price} · {ad.photos.length} photo(s) · Waiting</p>
+            <p className="text-sm text-gray-600">
+              ₹{ad.price} ·{' '}
+              {ad.uploaded === undefined ? 'Waiting' : `Uploaded ${ad.uploaded} of ${ad.photos.length} photos`}
+            </p>
+            {ad.uploaded !== undefined && (
+              <progress aria-label="Upload progress" value={ad.uploaded} max={ad.photos.length || 1} className="w-full" />
+            )}
           </div>
           <button
             type="button"
