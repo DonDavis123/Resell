@@ -19,6 +19,7 @@ export default function Home() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<CategoryFilter>('All')
   const [sort, setSort] = useState<SortKey>('nearest')
+  const [maxKm, setMaxKm] = useState(0) // 0 means any distance
   const [myArea, setMyArea] = useState(savedArea)
   const categories = useCategories()
   const products = useAds(search) // search runs in Supabase
@@ -42,11 +43,12 @@ export default function Home() {
   }
 
   const shown = products
-    .filter(p => category === 'All' || p.category === category)
+    .filter(p => (category === 'All' || p.category === category)
+      && (maxKm === 0 || kmBetween(myArea, p.area) <= maxKm))
     .sort(sorters[sort])
 
   const tab = 'flex flex-col items-center gap-1 py-2 text-xs font-semibold'
-  const select = 'truncate rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold'
+  const select = 'min-w-0 truncate rounded-xl border border-slate-300 bg-white px-2 py-2 text-sm font-semibold md:px-3'
 
   return (
     <div className="min-h-screen pb-20 md:pb-0">
@@ -64,14 +66,17 @@ export default function Home() {
         </section>
 
         <h2 className="mt-8 text-xl font-extrabold">Fresh near you</h2>
-        <div className="mb-4 mt-3 flex items-center justify-between gap-3">
-          <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Category"
-            className={`${select} max-w-52`}>
+        <div className="mb-4 mt-3 grid grid-cols-3 gap-2 md:flex">
+          <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Category" className={select}>
             <option value="All">All categories</option>
             {categories.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
+          <select value={maxKm} onChange={e => setMaxKm(Number(e.target.value))} aria-label="Distance" className={select}>
+            <option value={0}>Any distance</option>
+            {[5, 10, 25, 50].map(km => <option key={km} value={km}>Within {km} km</option>)}
+          </select>
           <select value={sort} onChange={e => setSort(e.target.value as SortKey)} aria-label="Sort items"
-            className={`${select} max-w-44`}>
+            className={`${select} md:ml-auto`}>
             <option value="nearest">Nearest first</option>
             <option value="newest">Newest first</option>
           </select>
@@ -82,7 +87,7 @@ export default function Home() {
             <ProductCard key={p.id} product={p} saved={saved.includes(p.id)} onToggle={() => toggle(p)} />
           ))}
         </div>
-        {shown.length === 0 && <p className="py-12 text-center text-slate-500">No items here yet. Try another search or category.</p>}
+        {shown.length === 0 && <p className="py-12 text-center text-slate-500">No items here yet. Try another search, category or distance.</p>}
       </main>
 
       <footer className="mt-12 border-t border-slate-200 bg-white py-6 text-center text-sm text-slate-500">
