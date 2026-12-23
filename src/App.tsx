@@ -31,10 +31,32 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={session ? <Navigate to="/" replace /> : <Login key="login" />} />
-        <Route path="/signup" element={session ? <Navigate to="/" replace /> : <Login key="signup" isSignUp />} />
-        <Route path="/new" element={session ? <NewAd /> : <Navigate to="/login" replace />} />
-        <Route path="*" element={session ? <Home /> : <Navigate to="/login" replace />} />
+
+        <Route
+          path="/login"
+          element={
+            session ? <Navigate to="/" replace /> : <Login key="login" />
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            session ? (
+              <Navigate to="/" replace />
+            ) : (
+              <Login key="signup" isSignUp />
+            )
+          }
+        />
+        <Route
+          path="/new"
+          element={session ? <NewAd /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="*"
+          element={session ? <Home /> : <Navigate to="/login" replace />}
+        />
+
       </Routes>
       <UpdatePrompt />
       <PendingSync />

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import ImageUploader from '../components/ImageUploader'
 import { categories } from '../data/categories'
@@ -10,6 +10,22 @@ const field = 'mt-1 w-full rounded-lg border border-gray-300 p-3'
 
 export default function NewAd() {
   const [photos, setPhotos] = useState<File[]>([])
+
+    useEffect(() => {
+    async function loadShared() {
+      const cache = await caches.open('shared-photos')
+      const saved = await cache.matchAll()
+      if (saved.length === 0) return
+
+      const files = await Promise.all(saved.map(async (res, i) => {
+        const blob = await res.blob()
+        return new File([blob], `shared-${i + 1}.jpg`, { type: blob.type })
+      }))
+      setPhotos(await Promise.all(files.map((file) => compressImage(file))))
+      await caches.delete('shared-photos')
+    }
+    loadShared()
+  }, [])
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
