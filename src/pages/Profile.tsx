@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { db } from '../db'
+import { enablePush, disablePush } from '../lib/push'
 
 const button = 'block w-full rounded-lg border border-gray-300 p-3 text-center'
 const mb = (bytes = 0) => (bytes / 1024 / 1024).toFixed(1) + ' MB'
@@ -28,11 +29,13 @@ export default function Profile() {
   async function logOut() {
     const waiting = (await db.pendingAds.count()) + (await db.pendingEdits.count())
     if (waiting > 0) return alert('Some changes are still waiting to sync. Go online first.')
+        await disablePush()
     await supabase.auth.signOut({ scope: 'local' }) // also works offline
   }
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-4">
+              <Link to="/" className="text-teal-700">← Back</Link>
       <h1 className="text-2xl font-bold">Profile</h1>
 
       <section className="rounded-lg border border-gray-300 p-3">
@@ -42,7 +45,8 @@ export default function Profile() {
       </section>
 
       <Link to="/my-ads" className={button}>My Ads</Link>
-      <Link to="/?saved=1" className={button}>Saved items</Link>
+            <Link to="/chats" className={button}>My Chats</Link>
+            <Link to="/favourites" className={button}>Favourites</Link>
       <Link to="/new" className={button}>Sell an item</Link>
 
       <section className="rounded-lg border border-gray-300 p-3">
@@ -56,6 +60,9 @@ export default function Profile() {
         )}
       </section>
 
+              <button type="button" onClick={async () => alert(await enablePush())} className={button}>
+        Turn on notifications
+      </button>
       <button type="button" onClick={logOut} className={button}>Log out</button>
     </main>
   )

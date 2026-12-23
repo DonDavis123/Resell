@@ -59,7 +59,7 @@ export default function MyAds() {
 
   return (
     <main className="mx-auto max-w-md p-4">
-      <h1 className="mb-4 text-2xl font-bold">My Ads</h1>
+            <Link to="/profile" className="text-teal-700">← Back</Link>
       {message && <p>{message}</p>}
       <ul className="space-y-3">
         {ads.map((ad) => (

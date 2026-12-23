@@ -1,6 +1,7 @@
 import { Heart } from "lucide-react";
 import { categoryInfo } from "../data/categories";
 import type { Product } from "../types";
+import { Link } from "react-router";
 
 interface ProductCardProps {
   product: Product;
@@ -46,8 +47,10 @@ export default function ProductCard({
         <p className="text-lg font-extrabold sm:text-xl">
           ₹{product.price.toLocaleString("en-IN")}
         </p>
-        <h3 className="line-clamp-2 min-h-10 text-sm font-medium">
-          {product.title}
+                <h3 className="line-clamp-2 min-h-10 text-sm font-medium">
+          <Link to={`/ads/${product.id}`} className="after:absolute after:inset-0">
+            {product.title}
+          </Link>
         </h3>
         <p className="mt-2 text-xs text-slate-500">{product.area}</p>
       </div>

@@ -11,7 +11,10 @@ import { syncPendingAds } from "./lib/sync";
 import MyAds from "./pages/MyAds";
 import EditAd from "./pages/EditAd";
 import Profile from "./pages/Profile";
-
+import Favourites from "./pages/Favourites";
+import ProductDetails from "./pages/ProductDetails";
+import Chat from "./pages/Chat";
+import Chats from "./pages/Chats";
 
 export default function App() {
   // undefined = still checking, null = logged out
@@ -67,7 +70,25 @@ export default function App() {
           path="/profile"
           element={session ? <Profile /> : <Navigate to="/login" replace />}
         />
-        
+        <Route
+          path="/favourites"
+          element={session ? <Favourites /> : <Navigate to="/login" replace />}
+        />
+
+        <Route
+          path="/ads/:id"
+          element={
+            session ? <ProductDetails /> : <Navigate to="/login" replace />
+          }
+        />
+
+        <Route
+          path="/chat/:chatId"
+          element={session ? <Chat /> : <Navigate to="/login" replace />}
+        />
+
+                <Route path="/chats" element={session ? <Chats /> : <Navigate to="/login" replace />} />
+
         <Route
           path="*"
           element={session ? <Home /> : <Navigate to="/login" replace />}

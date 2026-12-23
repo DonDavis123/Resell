@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { supabase } from "../lib/supabase";
 import { saveEdit } from "../lib/sync";
 import { AVAILABLE, db, type AdChanges } from "../db";
+
 
 const field = "mt-1 w-full rounded-lg border border-gray-300 p-3";
 
@@ -40,10 +41,11 @@ export default function EditAd() {
     navigate("/my-ads");
   }
 
-  if (!ad) return <p className="p-4">{message}</p>;
+    if (!ad) return <div className="p-4"><Link to="/profile" className="text-teal-700">← Back</Link><p>{message}</p></div>
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-md space-y-4 p-4">
+              <Link to="/profile" className="text-teal-700">← Back</Link>
       <h1 className="text-2xl font-bold">Edit ad</h1>
       <label className="block">
         Title
