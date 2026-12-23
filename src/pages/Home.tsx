@@ -20,8 +20,7 @@ export default function Home() {
   const [category, setCategory] = useState<CategoryFilter>('All')
   const [sort, setSort] = useState<SortKey>('newest')
   const categories = useCategories()
-  const products = useAds()
-
+  const products = useAds(search) // search runs in Supabase
 
   // IDs of favourite ads, updates by itself
   const saved = useLiveQuery(() => db.favourites.toCollection().primaryKeys()) ?? []
@@ -32,15 +31,14 @@ export default function Home() {
       : db.favourites.put({ id: p.id, title: p.title, price: p.price, location: p.area })
 
   const shown = products
-    .filter(p => (category === 'All' || p.category === category)
-      && p.title.toLowerCase().includes(search.toLowerCase()))
+    .filter(p => category === 'All' || p.category === category)
     .sort(sorters[sort])
 
   const tab = 'flex flex-col items-center gap-1 py-2 text-xs font-semibold'
 
   return (
     <div className="min-h-screen pb-20 md:pb-0">
-            <Navbar search={search} onSearch={setSearch} />
+      <Navbar search={search} onSearch={setSearch} />
 
       <main className="mx-auto max-w-[1440px] px-4 lg:px-10">
         <section className="mt-4 flex flex-col items-start justify-between gap-4 rounded-3xl bg-teal-900 p-6 text-white md:flex-row md:items-center lg:p-10">
