@@ -10,6 +10,8 @@ import PendingSync from "./components/PendingSync";
 import { syncPendingAds } from "./lib/sync";
 import MyAds from "./pages/MyAds";
 import EditAd from "./pages/EditAd";
+import Profile from "./pages/Profile";
+
 
 export default function App() {
   // undefined = still checking, null = logged out
@@ -53,7 +55,6 @@ export default function App() {
           path="/new"
           element={session ? <NewAd /> : <Navigate to="/login" replace />}
         />
-
         <Route
           path="/my-ads"
           element={session ? <MyAds /> : <Navigate to="/login" replace />}
@@ -62,6 +63,11 @@ export default function App() {
           path="/my-ads/:id/edit"
           element={session ? <EditAd /> : <Navigate to="/login" replace />}
         />
+        <Route
+          path="/profile"
+          element={session ? <Profile /> : <Navigate to="/login" replace />}
+        />
+        
         <Route
           path="*"
           element={session ? <Home /> : <Navigate to="/login" replace />}

@@ -12,14 +12,18 @@ export type PendingAd = {
   uploaded?: number // photos uploaded so far, only set while uploading
 }
 
+export const AVAILABLE = 'active' // must match the status of an unsold ad
+
 export type AdChanges = { title?: string; price?: number; location?: string; description?: string; status?: string }
 export type PendingEdit = { id: string; changes: AdChanges; savedAt: number } // id = ad id
-export const AVAILABLE = 'active' // must match the status of an unsold ad
+export type Favourite = { id: string; title: string; price: number; location: string } // id = ad id
 
 export const db = new Dexie('resell') as Dexie & {
   pendingAds: EntityTable<PendingAd, 'id'>
   pendingEdits: EntityTable<PendingEdit, 'id'>
+  favourites: EntityTable<Favourite, 'id'>
 }
 
 db.version(1).stores({ pendingAds: 'id, createdAt' })
 db.version(2).stores({ pendingEdits: 'id' })
+db.version(3).stores({ favourites: 'id' })
