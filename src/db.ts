@@ -9,6 +9,7 @@ export type PendingAd = {
   description: string
   photos: File[]
   createdAt: number
+  uploaded?: number // photos uploaded so far, only set while uploading
 }
 
 export const db = new Dexie('resell') as Dexie & {
