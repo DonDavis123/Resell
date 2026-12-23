@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import UpdatePrompt from "./components/UpdatePrompt";
 import PendingSync from "./components/PendingSync";
 import { syncPendingAds } from "./lib/sync";
+import NewAd from "./pages/NewAd";
 
 
 
