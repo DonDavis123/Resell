@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import ImageUploader from '../components/ImageUploader'
 import { categories } from '../data/categories'
 import { db } from '../db'
+import { syncPendingAds } from '../lib/sync'
 
 const field = 'mt-1 w-full rounded-lg border border-gray-300 p-3'
 
@@ -26,6 +27,7 @@ export default function NewAd() {
       })
       form.reset()
       setPhotos([])
+      syncPendingAds()
       alert('Ad saved on this device')
     } catch {
       alert('Could not save the ad. Please try again.')
