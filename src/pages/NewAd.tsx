@@ -1,17 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import ImageUploader from '../components/ImageUploader'
-import { categories } from '../data/categories'
 import { db } from '../db'
 import { syncPendingAds } from '../lib/sync'
+import { useCategories } from '../lib/useCategories'
 import { compressImage } from '../utils/imageHelpers'
 
 const field = 'mt-1 w-full rounded-lg border border-gray-300 p-3'
 
 export default function NewAd() {
   const [photos, setPhotos] = useState<File[]>([])
+  const categories = useCategories()
 
-    useEffect(() => {
+  useEffect(() => {
     async function loadShared() {
       const cache = await caches.open('shared-photos')
       const saved = await cache.matchAll()
