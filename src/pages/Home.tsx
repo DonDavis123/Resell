@@ -4,7 +4,7 @@ import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
 import { products } from '../data/products'
 import type { CategoryFilter, Product, SortKey } from '../types'
-import NewAd from './NewAd'
+
 
 
 function loadSaved(): number[] {
