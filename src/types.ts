@@ -1,15 +1,12 @@
-import type { Category } from './data/categories'
-
 export type CategoryFilter = string
-export type SortKey = 'nearest' | 'low' | 'high'
+export type SortKey = 'newest' | 'low' | 'high'
 
 export interface Product {
-  id: number
+  id: string
   title: string
   price: number
-  category: Category
+  category: string
   area: string
-  km: number
-  condition: 'Like new' | 'Good' | 'Fair'
+  createdAt: string
   image?: string
 }
