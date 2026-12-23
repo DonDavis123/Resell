@@ -1,6 +1,6 @@
 import type { Category } from './data/categories'
 
-export type CategoryFilter = 'All' | Category
+export type CategoryFilter = string
 export type SortKey = 'nearest' | 'low' | 'high'
 
 export interface Product {

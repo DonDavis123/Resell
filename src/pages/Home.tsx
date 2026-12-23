@@ -4,7 +4,7 @@ import { Home as HomeIcon, Heart, Plus } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
 import { products } from '../data/products'
-import { categories } from '../data/categories'
+import { useCategories } from '../lib/useCategories'
 import type { CategoryFilter, Product, SortKey } from '../types'
 
 function loadSaved(): number[] {
@@ -23,6 +23,7 @@ export default function Home() {
   const [sort, setSort] = useState<SortKey>('nearest')
   const [saved, setSaved] = useState(loadSaved)
   const [savedOnly, setSavedOnly] = useState(false)
+  const categories = useCategories()
 
   useEffect(() => {
     try { localStorage.setItem('saved', JSON.stringify(saved)) } catch { /* storage blocked */ }
@@ -56,7 +57,7 @@ export default function Home() {
 
         <div className="mt-6 md:max-w-md">
           <label htmlFor="category" className="text-sm font-bold">Category</label>
-          <select id="category" value={category} onChange={e => setCategory(e.target.value as CategoryFilter)}
+          <select id="category" value={category} onChange={e => setCategory(e.target.value)}
             className="mt-1 w-full truncate rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold">
             <option value="All">All categories</option>
             {categories.map(c => <option key={c} value={c}>{c}</option>)}
