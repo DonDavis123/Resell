@@ -27,3 +27,23 @@ registerRoute(
   },
   'POST',
 )
+
+self.addEventListener('push', (event) => {
+    let data: { title?: string; body?: string; url?: string }
+  try {
+    data = event.data?.json() ?? {}
+  } catch {
+    data = { body: event.data?.text() } // plain text message
+  }
+
+  event.waitUntil(self.registration.showNotification(data.title ?? 'ReSell', {
+    body: data.body,
+    icon: '/icons/icon-192.png',
+    data: { url: data.url ?? '/chats' },
+  }))
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(self.clients.openWindow(event.notification.data.url))
+})

@@ -1,17 +1,25 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import ImageUploader from '../components/ImageUploader'
+import { categories } from '../data/categories'
 import { db } from '../db'
 import { syncPendingAds } from '../lib/sync'
-import { useCategories } from '../lib/useCategories'
 import { compressImage } from '../utils/imageHelpers'
 
 const field = 'mt-1 w-full rounded-lg border border-gray-300 p-3'
 
 export default function NewAd() {
   const [photos, setPhotos] = useState<File[]>([])
-  const categories = useCategories()
+  const navigate = useNavigate()
+  const location = useLocation()
 
+  // key is "default" when this is the first page opened (shortcut or share)
+  function goBack() {
+    if (location.key === 'default') navigate('/')
+    else navigate(-1)
+  }
+
+  // pick up photos shared from the phone's gallery
   useEffect(() => {
     async function loadShared() {
       const cache = await caches.open('shared-photos')
@@ -55,7 +63,7 @@ export default function NewAd() {
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-md space-y-4 p-4">
-      <Link to="/" className="text-sm font-semibold underline">← Back</Link>
+      <button type="button" onClick={goBack} className="text-teal-700">← Back</button>
       <h1 className="text-2xl font-bold">Sell an item</h1>
 
       <ImageUploader files={photos} onChange={setPhotos} />
