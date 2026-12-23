@@ -16,6 +16,7 @@ export default function ProductCard({
   const { icon: Icon, tint } =
     categoryInfo[product.category as keyof typeof categoryInfo] ??
     categoryInfo.Other;
+
   return (
     <article className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white hover:shadow-lg">
       {product.image ? (
@@ -48,10 +49,7 @@ export default function ProductCard({
         <h3 className="line-clamp-2 min-h-10 text-sm font-medium">
           {product.title}
         </h3>
-        <p className="mt-2 text-xs text-slate-500">
-          {product.area}, {product.km} km away
-        </p>
-        <p className="text-xs text-slate-500">Condition: {product.condition}</p>
+        <p className="mt-2 text-xs text-slate-500">{product.area}</p>
       </div>
     </article>
   );
