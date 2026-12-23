@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { Home as HomeIcon, Heart, Plus } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
 import { products } from '../data/products'
+import { categories } from '../data/categories'
 import type { CategoryFilter, Product, SortKey } from '../types'
-import NewAd from './NewAd'
-
 
 function loadSaved(): number[] {
   try { return JSON.parse(localStorage.getItem('saved') ?? '[]') as number[] } catch { return [] }
@@ -49,21 +49,19 @@ export default function Home() {
             <h1 className="text-2xl font-extrabold md:text-4xl">Good things, close to home</h1>
             <p className="mt-2 text-teal-100">Buy and sell used items with people near you.</p>
           </div>
-          <button className="shrink-0 rounded-xl bg-amber-300 px-6 py-3 font-bold text-teal-950 hover:bg-amber-200">
+          <Link to="/new" className="shrink-0 rounded-xl bg-amber-300 px-6 py-3 font-bold text-teal-950 hover:bg-amber-200">
             Post a free ad
-          </button>
+          </Link>
         </section>
-        <NewAd/>
 
         <div className="mt-6 md:max-w-md">
           <label htmlFor="category" className="text-sm font-bold">Category</label>
           <select id="category" value={category} onChange={e => setCategory(e.target.value as CategoryFilter)}
             className="mt-1 w-full truncate rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold">
             <option value="All">All categories</option>
-            
+            {categories.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
-
 
         <div className="mb-4 mt-8 flex items-center justify-between gap-3">
           <h2 className="text-xl font-extrabold">{savedOnly ? 'Saved items' : 'Fresh near you'}</h2>
@@ -89,7 +87,7 @@ export default function Home() {
 
       <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         <button className={tab} onClick={() => { setSavedOnly(false); window.scrollTo(0, 0) }}><HomeIcon size={20} />Home</button>
-        <button className={`${tab} text-teal-800`}><Plus size={20} />Sell</button>
+        <Link to="/new" className={`${tab} text-teal-800`}><Plus size={20} />Sell</Link>
         <button className={tab} aria-pressed={savedOnly} onClick={() => setSavedOnly(true)}><Heart size={20} />Saved</button>
       </nav>
     </div>

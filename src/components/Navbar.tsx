@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Search, Heart, Plus, MapPin } from 'lucide-react'
 import AuthButton from './AuthButton'
 
@@ -31,9 +32,9 @@ export default function Navbar({ search, onSearch, savedCount, savedOnly, onSave
             className={`flex items-center gap-2 rounded-xl px-3 py-2.5 font-semibold ${savedOnly ? 'bg-teal-50 text-teal-800' : 'hover:bg-slate-100'}`}>
             <Heart size={18} aria-hidden="true" /> Saved ({savedCount})
           </button>
-          <button className="flex items-center gap-2 rounded-xl bg-teal-800 px-5 py-2.5 font-bold text-white hover:bg-teal-900">
+          <Link to="/new" className="flex items-center gap-2 rounded-xl bg-teal-800 px-5 py-2.5 font-bold text-white hover:bg-teal-900">
             <Plus size={18} aria-hidden="true" /> Sell item
-          </button>
+          </Link>
         </div>
       </nav>
     </header>

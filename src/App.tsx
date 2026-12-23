@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import Home from './pages/Home'
 import Login from './pages/Login'
+import NewAd from './pages/NewAd'
 import UpdatePrompt from './components/UpdatePrompt'
 import PendingSync from './components/PendingSync'
 import { syncPendingAds } from './lib/sync'
@@ -12,7 +13,7 @@ export default function App() {
   // undefined = still checking, null = logged out
   const [session, setSession] = useState<Session | null | undefined>(undefined)
 
-    useEffect(() => {
+  useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
@@ -25,12 +26,12 @@ export default function App() {
 
   if (session === undefined) return <p className="p-6">Loading…</p>
 
-  
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={session ? <Navigate to="/" replace /> : <Login key="login" />} />
         <Route path="/signup" element={session ? <Navigate to="/" replace /> : <Login key="signup" isSignUp />} />
+        <Route path="/new" element={session ? <NewAd /> : <Navigate to="/login" replace />} />
         <Route path="*" element={session ? <Home /> : <Navigate to="/login" replace />} />
       </Routes>
       <UpdatePrompt />
