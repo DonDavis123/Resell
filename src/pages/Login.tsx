@@ -2,11 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { supabase } from '../lib/supabase'
 
-export default function Login() {
+export default function Login({ isSignUp = false }: { isSignUp?: boolean }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [isSignUp, setIsSignUp] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
@@ -51,10 +50,9 @@ export default function Login() {
           {busy ? 'Please wait' : isSignUp ? 'Sign up' : 'Log in'}
         </button>
         <p role="status" className="text-sm text-rose-700">{message}</p>
-        <button type="button" onClick={() => { setIsSignUp(v => !v); setMessage('') }} className="text-sm underline">
+        <Link to={isSignUp ? '/login' : '/signup'} className="block text-sm underline">
           {isSignUp ? 'I already have an account' : 'Create a new account'}
-        </button>
-        <Link to="/" className="block text-sm underline">Back to home</Link>
+        </Link>
       </form>
     </main>
   )
