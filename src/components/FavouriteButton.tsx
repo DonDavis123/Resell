@@ -1,18 +1,26 @@
-import { useLiveQuery } from 'dexie-react-hooks'
-import { db, type Favourite } from '../db'
+import { Heart } from 'lucide-react'
 
-export default function FavouriteButton({ ad }: { ad: Favourite }) {
-  const saved = useLiveQuery(async () => !!(await db.favourites.get(ad.id)), [ad.id])
+type Props = {
+  saved: boolean
+  onToggle: () => void
+  label: string
+  className?: string
+}
 
+export default function FavouriteButton({ saved, onToggle, label, className = '' }: Props) {
   return (
     <button
       type="button"
-      aria-pressed={!!saved}
-      aria-label={`Favourite ${ad.title}`}
-      onClick={() => (saved ? db.favourites.delete(ad.id) : db.favourites.put(ad))}
-      className="p-2 text-2xl text-red-600"
+      aria-pressed={saved}
+      aria-label={label}
+      onClick={(e) => {
+        e.preventDefault()   // don't follow the card link
+        e.stopPropagation()
+        onToggle()
+      }}
+      className={`z-10 rounded-full bg-white p-2 shadow ${className}`}
     >
-      {saved ? '♥' : '♡'}
+      <Heart size={18} className={saved ? 'fill-rose-600 text-rose-600' : 'text-slate-600'} />
     </button>
   )
 }

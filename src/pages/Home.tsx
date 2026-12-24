@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { Home as HomeIcon, Plus, User } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
 import { areas, kmBetween } from '../data/areas'
-import { db } from '../db'
 import { useAds } from '../lib/useAds'
 import { useCategories } from '../lib/useCategories'
+import { useFavourites } from '../lib/useFavourites'
 import type { CategoryFilter, Product, SortKey } from '../types'
 
 function savedArea() {
@@ -24,13 +23,8 @@ export default function Home() {
   const categories = useCategories()
   const products = useAds(search) // search runs in Supabase
 
-  // IDs of favourite ads, updates by itself
-  const saved = useLiveQuery(() => db.favourites.toCollection().primaryKeys()) ?? []
-
-  const toggle = (p: Product) =>
-    saved.includes(p.id)
-      ? db.favourites.delete(p.id)
-      : db.favourites.put({ id: p.id, title: p.title, price: p.price, location: p.area })
+  // IDs of favourite ads, stored in Supabase (public.favourites)
+  const { ids: saved, toggle } = useFavourites()
 
   function changeArea(area: string) {
     setMyArea(area)
@@ -84,7 +78,7 @@ export default function Home() {
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4 2xl:grid-cols-5">
           {shown.map(p => (
-            <ProductCard key={p.id} product={p} saved={saved.includes(p.id)} onToggle={() => toggle(p)} />
+            <ProductCard key={p.id} product={p} saved={saved.has(p.id)} onToggle={() => toggle(p.id)} />
           ))}
         </div>
         {shown.length === 0 && <p className="py-12 text-center text-slate-500">No items here yet. Try another search, category or distance.</p>}
@@ -97,7 +91,7 @@ export default function Home() {
       <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         <button className={tab} onClick={() => window.scrollTo(0, 0)}><HomeIcon size={20} />Home</button>
         <Link to="/new" className={`${tab} text-teal-800`}><Plus size={20} />Sell</Link>
-        <Link to="/profile" className={tab}><User size={20} />Profile</Link>
+        <Link to="/profile" className={`${tab}`}><User size={20} />Profile</Link>
       </nav>
     </div>
   )

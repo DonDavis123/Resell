@@ -1,7 +1,7 @@
-import { Heart } from "lucide-react";
 import { categoryInfo } from "../data/categories";
 import type { Product } from "../types";
 import { Link } from "react-router";
+import FavouriteButton from "./FavouriteButton";
 
 interface ProductCardProps {
   product: Product;
@@ -32,22 +32,17 @@ export default function ProductCard({
           <Icon size={56} strokeWidth={1.25} aria-hidden="true" />
         </div>
       )}
-      <button
-        onClick={onToggle}
-        aria-pressed={saved}
-        aria-label={`Save ${product.title}`}
-        className="absolute right-2 top-2 rounded-full bg-white p-2 shadow"
-      >
-        <Heart
-          size={18}
-          className={saved ? "fill-rose-600 text-rose-600" : "text-slate-600"}
-        />
-      </button>
+      <FavouriteButton
+        saved={saved}
+        onToggle={onToggle}
+        label={`Save ${product.title}`}
+        className="absolute right-2 top-2"
+      />
       <div className="p-3 sm:p-4">
         <p className="text-lg font-extrabold sm:text-xl">
           ₹{product.price.toLocaleString("en-IN")}
         </p>
-                <h3 className="line-clamp-2 min-h-10 text-sm font-medium">
+        <h3 className="line-clamp-2 min-h-10 text-sm font-medium">
           <Link to={`/ads/${product.id}`} className="after:absolute after:inset-0">
             {product.title}
           </Link>
