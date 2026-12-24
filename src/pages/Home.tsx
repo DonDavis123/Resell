@@ -90,8 +90,8 @@ export default function Home() {
 
       <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
         <button className={tab} onClick={() => window.scrollTo(0, 0)}><HomeIcon size={20} />Home</button>
-        <Link to="/new" className={`${tab} text-teal-800`}><Plus size={20} />Sell</Link>
-        <Link to="/profile" className={`${tab}`}><User size={20} />Profile</Link>
+        <Link to="/new" className={tab}><Plus size={20} />Sell</Link>
+        <Link to="/profile" className={tab}><User size={20} />Profile</Link>
       </nav>
     </div>
   )
