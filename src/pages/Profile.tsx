@@ -10,11 +10,20 @@ const mb = (bytes = 0) => (bytes / 1024 / 1024).toFixed(1) + ' MB'
 
 export default function Profile() {
   const [user, setUser] = useState<User>()
+  const [fullName, setFullName] = useState<string>()
   const [usage, setUsage] = useState('Not available on this browser')
   const [persisted, setPersisted] = useState<boolean>()
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user))
+    supabase.auth.getSession().then(async ({ data }) => {
+      const u = data.session?.user
+      setUser(u)
+      if (!u) return
+      setFullName(u.user_metadata.full_name ?? u.user_metadata.name) // instant, works offline
+      const { data: row } = await supabase
+        .from('profiles').select('full_name').eq('id', u.id).maybeSingle()
+      if (row?.full_name) setFullName(row.full_name) // the saved name wins
+    })
     // not every browser has these, so check first
     navigator.storage?.estimate?.().then((e) => setUsage(`${mb(e.usage)} of ${mb(e.quota)}`))
     navigator.storage?.persisted?.().then(setPersisted)
@@ -39,7 +48,7 @@ export default function Profile() {
       <h1 className="text-2xl font-bold">Profile</h1>
 
       <section className="rounded-lg border border-gray-300 p-3">
-        <p className="font-semibold">{user?.user_metadata.full_name ?? 'ReSell user'}</p>
+        <p className="font-semibold">{fullName ?? 'ReSell user'}</p>
         <p>{user?.email}</p>
         <p>{user?.user_metadata.phone}</p>
       </section>
