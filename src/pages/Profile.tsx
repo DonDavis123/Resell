@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { db } from '../db'
-import { enablePush, disablePush } from '../lib/push'
+import { disablePush } from '../lib/push'
+import NotificationToggle from '../components/NotificationToggle'
 
 const button = 'block w-full rounded-lg border border-gray-300 p-3 text-center'
 const mb = (bytes = 0) => (bytes / 1024 / 1024).toFixed(1) + ' MB'
@@ -69,9 +70,7 @@ export default function Profile() {
         )}
       </section>
 
-              <button type="button" onClick={async () => alert(await enablePush())} className={button}>
-        Turn on notifications
-      </button>
+      <NotificationToggle />
       <button type="button" onClick={logOut} className={button}>Log out</button>
     </main>
   )
