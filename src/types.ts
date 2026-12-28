@@ -9,4 +9,6 @@ export interface Product {
   area: string
   createdAt: string
   image?: string
+  latitude?: number | null
+  longitude?: number | null
 }

@@ -3,14 +3,18 @@ import { LocateFixed } from 'lucide-react'
 
 export type Place = { name: string; latitude: number | null; longitude: number | null }
 
-type Result = { place_id: string; formatted: string; lat: number; lon: number; address_line1?: string; city?: string }
+type Result = {
+  place_id: string; formatted: string; lat: number; lon: number
+  result_type?: string; suburb?: string; village?: string; town?: string; city?: string; county?: string
+}
 
 const KEY = import.meta.env.VITE_GEOAPIFY_KEY
 const API = 'https://api.geoapify.com/v1/geocode'
 
-// "Ollur, Thrissur" instead of the long full address
+// just the town, e.g. "Chalakudy"; keeps the suburb name if a suburb was picked
 const shortName = (r: Result) =>
-  [...new Set([r.address_line1, r.city])].filter(Boolean).join(', ') || r.formatted
+  (r.result_type === 'suburb' ? r.suburb : undefined)
+  || r.city || r.town || r.village || r.suburb || r.county || r.formatted
 
 async function getResults(url: string, signal?: AbortSignal): Promise<Result[]> {
   const res = await fetch(`${url}&format=json&apiKey=${KEY}`, { signal })
@@ -60,7 +64,7 @@ export default function LocationPicker({ value, onChange }: { value: Place; onCh
     onChange({ name, latitude, longitude })
   }
 
-    function useMyLocation() {
+  function useMyLocation() {
     if (!('geolocation' in navigator)) return setMessage('Location is not supported on this device.')
     setMessage('Finding you...')
     navigator.geolocation.getCurrentPosition(

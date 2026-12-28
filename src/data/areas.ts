@@ -28,3 +28,19 @@ export function kmBetween(from: string, to: string) {
     Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - a[1]) / 2) ** 2
   return 12742 * Math.asin(Math.sqrt(h))
 }
+
+export type Point = [number, number] // [latitude, longitude]
+
+// saved coordinates first, otherwise look the name up (old ads)
+export function pointOf(name: string, lat?: number | null, lng?: number | null): Point | undefined {
+  if (lat != null && lng != null) return [lat, lng]
+  return name in areas ? (areas as Record<string, Point>)[name] : undefined
+}
+
+export function distanceKm(a?: Point, b?: Point) {
+  if (!a || !b) return Number.MAX_VALUE // unknown goes last
+  const rad = (deg: number) => (deg * Math.PI) / 180
+  const h = Math.sin(rad(b[0] - a[0]) / 2) ** 2
+    + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - a[1]) / 2) ** 2
+  return 12742 * Math.asin(Math.sqrt(h)) // 12742 = Earth's diameter in km
+}
