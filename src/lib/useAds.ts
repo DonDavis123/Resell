@@ -20,7 +20,7 @@ export function useAds(search: string) {
       if (!userId || controller.signal.aborted) return
 
       let query = supabase.from('ads')
-        .select('id, title, price, location, latitude, longitude, created_at, categories(name), ad_images(image_url)')
+        .select('id, seller_id, title, price, location, latitude, longitude, created_at, categories(name), ad_images(image_url)')
         .eq('status', 'active') // hide sold ads
         .neq('seller_id', userId) // hide my own ads
         .order('created_at', { ascending: false })
@@ -38,7 +38,20 @@ export function useAds(search: string) {
         return
       }
 
-      const list: Product[] = data.map(row => ({
+      let rows = data
+      // admins can read hidden ads, so take them out of the feed
+      if (auth.session?.user.app_metadata.role === 'admin') {
+        const [removed, banned] = await Promise.all([
+          supabase.from('removed_ads').select('ad_id'),
+          supabase.from('banned_users').select('user_id'),
+        ])
+        const hiddenAds = new Set(removed.data?.map(r => r.ad_id))
+        const hiddenSellers = new Set(banned.data?.map(b => b.user_id))
+        rows = data.filter(a => !hiddenAds.has(a.id) && !hiddenSellers.has(a.seller_id))
+        if (controller.signal.aborted) return
+      }
+
+      const list: Product[] = rows.map(row => ({
         id: row.id,
         title: row.title,
         price: Number(row.price),

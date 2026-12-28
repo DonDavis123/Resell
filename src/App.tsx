@@ -15,6 +15,7 @@ import Favourites from "./pages/Favourites";
 import ProductDetails from "./pages/ProductDetails";
 import Chat from "./pages/Chat";
 import Chats from "./pages/Chats";
+import AdminReports from './pages/AdminReports'
 
 export default function App() {
   // undefined = still checking, null = logged out
@@ -93,6 +94,7 @@ export default function App() {
           path="*"
           element={session ? <Home /> : <Navigate to="/login" replace />}
         />
+        <Route path="/admin" element={<AdminReports />} />
       </Routes>
       <UpdatePrompt />
       <PendingSync />
