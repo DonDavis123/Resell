@@ -1,16 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import ImageUploader from '../components/ImageUploader'
+import LocationPicker, { type Place } from '../components/LocationPicker'
 import { categories } from '../data/categories'
-import { areas } from '../data/areas'
 import { db } from '../db'
 import { syncPendingAds } from '../lib/sync'
 import { compressImage } from '../utils/imageHelpers'
 
 const field = 'mt-1 w-full rounded-lg border border-gray-300 p-3'
+const noPlace: Place = { name: '', latitude: null, longitude: null }
 
 export default function NewAd() {
   const [photos, setPhotos] = useState<File[]>([])
+  const [place, setPlace] = useState<Place>(noPlace)
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -48,13 +50,16 @@ export default function NewAd() {
         title: String(data.get('title')),
         price: Number(data.get('price')),
         category: String(data.get('category')),
-        location: String(data.get('location')),
+        location: place.name.trim(),
+        latitude: place.latitude,
+        longitude: place.longitude,
         description: String(data.get('description')),
         photos,
         createdAt: Date.now(),
       })
       form.reset()
       setPhotos([])
+      setPlace(noPlace)
       syncPendingAds()
       alert('Ad saved on this device')
     } catch {
@@ -87,13 +92,10 @@ export default function NewAd() {
         </select>
       </label>
 
-            <label className="block">
-        Location area
-        <select name="location" required defaultValue="" className={field}>
-          <option value="" disabled>Choose one</option>
-          {Object.keys(areas).map((a) => <option key={a}>{a}</option>)}
-        </select>
-      </label>
+      <div>
+        <p className="mb-1">Location</p>
+        <LocationPicker value={place} onChange={setPlace} />
+      </div>
 
       <label className="block">
         Description

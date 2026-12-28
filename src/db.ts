@@ -6,6 +6,8 @@ export type PendingAd = {
   price: number
   category: string
   location: string
+  latitude?: number | null
+  longitude?: number | null
   description: string
   photos: File[]
   createdAt: number

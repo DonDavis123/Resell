@@ -11,6 +11,8 @@ async function uploadAd(ad: PendingAd, userId: string) {
   const { error } = await supabase.from('ads').insert({
     id: ad.id, seller_id: userId, category_id: category.data.id,
     title: ad.title, description: ad.description, price: ad.price, location: ad.location,
+    latitude: ad.latitude,
+    longitude: ad.longitude,
   })
   if (error && error.code !== '23505') throw error // 23505 = already uploaded
 
