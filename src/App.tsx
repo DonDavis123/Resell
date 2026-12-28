@@ -16,6 +16,7 @@ import ProductDetails from "./pages/ProductDetails";
 import Chat from "./pages/Chat";
 import Chats from "./pages/Chats";
 import AdminReports from './pages/AdminReports'
+import SellerProfile from './pages/SellerProfile'
 
 export default function App() {
   // undefined = still checking, null = logged out
@@ -94,6 +95,7 @@ export default function App() {
           path="*"
           element={session ? <Home /> : <Navigate to="/login" replace />}
         />
+        <Route path="/sellers/:id" element={<SellerProfile />} />
         <Route path="/admin" element={<AdminReports />} />
       </Routes>
       <UpdatePrompt />

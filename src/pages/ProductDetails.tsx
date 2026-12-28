@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { supabase } from '../lib/supabase'
 import AdChats from '../components/AdChats'
 import ReportButton from '../components/ReportButton'
+import SellerLink from '../components/SellerLink'
 
 type Details = {
   seller_id: string
@@ -104,6 +105,8 @@ export default function ProductDetails() {
               <h2 className="mb-2 font-bold">Description</h2>
               <p className="whitespace-pre-line text-sm">{ad.description || 'No description.'}</p>
             </section>
+
+            <SellerLink adId={id} />
 
             {isMine && <AdChats adId={id} />}
 
