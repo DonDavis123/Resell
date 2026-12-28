@@ -3,15 +3,20 @@ import { Link } from 'react-router'
 import { Home as HomeIcon, Plus, User } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
+import type { Place } from '../components/LocationPicker'
 import { areas, distanceKm, pointOf } from '../data/areas'
 import { useAds } from '../lib/useAds'
 import { useCategories } from '../lib/useCategories'
 import { useFavourites } from '../lib/useFavourites'
 import type { CategoryFilter, Product, SortKey } from '../types'
 
-function savedArea() {
-  const area = localStorage.getItem('area')
-  return area && area in areas ? area : 'Thrissur Town'
+function savedPlace(): Place {
+  try {
+    const place = JSON.parse(localStorage.getItem('place') ?? 'null') as Place | null
+    if (place?.latitude != null) return place
+  } catch { /* ignore a damaged value */ }
+  const [latitude, longitude] = areas['Thrissur Town']
+  return { name: 'Thrissur Town', latitude, longitude }
 }
 
 export default function Home() {
@@ -19,19 +24,19 @@ export default function Home() {
   const [category, setCategory] = useState<CategoryFilter>('All')
   const [sort, setSort] = useState<SortKey>('nearest')
   const [maxKm, setMaxKm] = useState(0) // 0 means any distance
-  const [myArea, setMyArea] = useState(savedArea)
+  const [myPlace, setMyPlace] = useState(savedPlace)
   const categories = useCategories()
   const products = useAds(search) // search runs in Supabase
 
   // IDs of favourite ads, stored in Supabase (public.favourites)
   const { ids: saved, toggle } = useFavourites()
 
-  function changeArea(area: string) {
-    setMyArea(area)
-    localStorage.setItem('area', area)
+  function changePlace(place: Place) {
+    setMyPlace(place)
+    localStorage.setItem('place', JSON.stringify(place))
   }
 
-  const myPoint = pointOf(myArea)
+  const myPoint = pointOf(myPlace.name, myPlace.latitude, myPlace.longitude)
   const kmTo = (p: Product) => distanceKm(myPoint, pointOf(p.area, p.latitude, p.longitude))
 
   const sorters: Record<SortKey, (a: Product, b: Product) => number> = {
@@ -49,7 +54,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen pb-20 md:pb-0">
-      <Navbar search={search} onSearch={setSearch} area={myArea} onAreaChange={changeArea} />
+      <Navbar search={search} onSearch={setSearch} place={myPlace} onPlaceChange={changePlace} />
 
       <main className="mx-auto max-w-[1440px] px-4 lg:px-10">
         <section className="mt-4 flex flex-col items-start justify-between gap-4 rounded-3xl bg-teal-900 p-6 text-white md:flex-row md:items-center lg:p-10">

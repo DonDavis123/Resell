@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { LocateFixed } from 'lucide-react'
+import { areas } from '../data/areas'
 
 export type Place = { name: string; latitude: number | null; longitude: number | null }
 
@@ -64,6 +65,12 @@ export default function LocationPicker({ value, onChange }: { value: Place; onCh
     onChange({ name, latitude, longitude })
   }
 
+    // works without internet
+  function chooseArea(name: string) {
+    const [latitude, longitude] = areas[name as keyof typeof areas]
+    pick(name, latitude, longitude)
+  }
+
   function useMyLocation() {
     if (!('geolocation' in navigator)) return setMessage('Location is not supported on this device.')
     setMessage('Finding you...')
@@ -108,9 +115,16 @@ export default function LocationPicker({ value, onChange }: { value: Place; onCh
       <button type="button" onClick={useMyLocation} className="mt-2 flex items-center gap-2 text-sm font-semibold text-teal-800">
         <LocateFixed size={16} /> Use my location
       </button>
-
       <p role="status" className="text-sm text-slate-500">{message}</p>
       <p className="text-xs text-slate-400">Powered by Geoapify · © OpenStreetMap contributors</p>
+
+            <select value="" onChange={e => chooseArea(e.target.value)} aria-label="Common areas"
+        className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2">
+        <option value="" disabled>Or choose a common area</option>
+        {Object.keys(areas).map(a => <option key={a}>{a}</option>)}
+      </select>
+
+      
     </div>
   )
 }
