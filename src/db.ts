@@ -16,7 +16,8 @@ export type PendingAd = {
 
 export const AVAILABLE = 'active' // must match the status of an unsold ad
 
-export type AdChanges = { title?: string; price?: number; location?: string; description?: string; status?: string }
+export type AdChanges = { title?: string; price?: number; location?: string; description?: string; status?: string;   latitude?: number | null
+  longitude?: number | null }
 export type PendingEdit = { id: string; changes: AdChanges; savedAt: number } // id = ad id
 export type Favourite = { id: string; title: string; price: number; location: string } // id = ad id
 

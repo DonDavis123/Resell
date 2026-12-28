@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { Home as HomeIcon, Plus, User } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
-import { areas, kmBetween } from '../data/areas'
+import { areas, distanceKm, pointOf } from '../data/areas'
 import { useAds } from '../lib/useAds'
 import { useCategories } from '../lib/useCategories'
 import { useFavourites } from '../lib/useFavourites'
@@ -31,14 +31,17 @@ export default function Home() {
     localStorage.setItem('area', area)
   }
 
+  const myPoint = pointOf(myArea)
+  const kmTo = (p: Product) => distanceKm(myPoint, pointOf(p.area, p.latitude, p.longitude))
+
   const sorters: Record<SortKey, (a: Product, b: Product) => number> = {
-    nearest: (a, b) => kmBetween(myArea, a.area) - kmBetween(myArea, b.area),
+    nearest: (a, b) => kmTo(a) - kmTo(b),
     newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
   }
 
   const shown = products
     .filter(p => (category === 'All' || p.category === category)
-      && (maxKm === 0 || kmBetween(myArea, p.area) <= maxKm))
+      && (maxKm === 0 || kmTo(p) <= maxKm))
     .sort(sorters[sort])
 
   const tab = 'flex flex-col items-center gap-1 py-2 text-xs font-semibold'

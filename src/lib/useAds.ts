@@ -20,10 +20,7 @@ export function useAds(search: string) {
       if (!userId || controller.signal.aborted) return
 
       let query = supabase.from('ads')
-        .select('id, title, price, location, created_at, categories(name), ad_images(image_url)')
-        .eq('status', 'active')
-        .neq('seller_id', userId) // hide my own ads
-        .order('created_at', { ascending: false })
+                .select('id, title, price, location, latitude, longitude, created_at, categories(name), ad_images(image_url)')
 
       // every word must appear in the title or the location
       for (const w of words) query = query.or(`title.ilike."%${w}%",location.ilike."%${w}%"`)
@@ -43,6 +40,8 @@ export function useAds(search: string) {
         title: row.title,
         price: Number(row.price),
         area: row.location ?? '',
+        latitude: row.latitude,
+        longitude: row.longitude,
         createdAt: row.created_at,
         category: (row.categories as unknown as { name: string } | null)?.name ?? 'Other',
         // cover photo: the first one uploaded (0.jpg)
