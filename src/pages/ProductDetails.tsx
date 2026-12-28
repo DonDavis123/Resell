@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { supabase } from '../lib/supabase'
 import AdChats from '../components/AdChats'
+import ReportButton from '../components/ReportButton'
 
 type Details = {
   seller_id: string
@@ -114,7 +115,9 @@ export default function ProductDetails() {
               <button type="button" onClick={startChat} className="w-full rounded-xl bg-teal-800 p-3 font-bold text-white">
                 Chat with seller
               </button>
+              
             )}
+            <ReportButton adId={id} />
           </div>
         </div>
       )}
