@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import AddCategory from '../components/AddCategory'
 import { supabase } from '../lib/supabase'
 
 type Report = {
@@ -50,10 +51,13 @@ export default function AdminReports() {
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4">
       <Link to="/profile" className="text-teal-700">← Back</Link>
-      <h1 className="text-2xl font-bold">Reported ads</h1>
+      <h1 className="text-2xl font-bold">Admin</h1>
 
       {!data && <p>Loading...</p>}
       {data?.error && <p role="alert">{data.error}</p>}
+
+      {data?.rows && <AddCategory />}
+      {data?.rows && <h2 className="text-xl font-bold">Reported ads</h2>}
       {data?.rows?.length === 0 && <p>No reports.</p>}
 
       {data?.rows?.map(r => {
