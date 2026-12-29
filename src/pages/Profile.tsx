@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 import { db } from "../db";
 import { disablePush } from "../lib/push";
 import NotificationToggle from "../components/NotificationToggle";
+import MyRating from '../components/MyRating'
 
 const button = "block w-full rounded-lg border border-gray-300 p-3 text-center";
 const mb = (bytes = 0) => (bytes / 1024 / 1024).toFixed(1) + " MB";
@@ -70,6 +71,7 @@ export default function Profile() {
         <p className="font-semibold">{fullName ?? "ReSell user"}</p>
         <p>{user?.email}</p>
         <p>{user?.user_metadata.phone}</p>
+        <MyRating />
       </section>
 
       <Link to="/my-ads" className={button}>
