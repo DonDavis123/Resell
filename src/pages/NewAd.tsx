@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import ImageUploader from '../components/ImageUploader'
 import LocationPicker, { type Place } from '../components/LocationPicker'
-import { categories } from '../data/categories'
+import { useCategories } from '../lib/useCategories'
 import { db } from '../db'
 import { syncPendingAds } from '../lib/sync'
 import { compressImage } from '../utils/imageHelpers'
@@ -16,6 +16,7 @@ export default function NewAd() {
   const [saving, setSaving] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
+  const categories = useCategories()
 
   // key is "default" when this is the first page opened (shortcut or share)
   function goBack() {

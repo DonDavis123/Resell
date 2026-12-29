@@ -12,20 +12,25 @@ export default function EditAd() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const [ad, setAd] = useState<AdChanges>();
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [place, setPlace] = useState<Place>({ name: "", latitude: null, longitude: null });
   const [message, setMessage] = useState("Loading...");
 
   useEffect(() => {
     async function load() {
       const pending = await db.pendingEdits.get(id);
-      const { data, error } = await supabase
-        .from("ads")
-        .select("title, price, location, latitude, longitude, description, status")
-        .eq("id", id)
-        .single();
-      if (error)
+      const [{ data, error }, list] = await Promise.all([
+        supabase
+          .from("ads")
+          .select("title, price, location, latitude, longitude, description, status, category_id")
+          .eq("id", id)
+          .single(),
+        supabase.from("categories").select("id, name").order("name"),
+      ]);
+      if (error || list.error)
         return setMessage("Could not load this ad. Check your connection.");
       const merged: AdChanges = { ...data, ...pending?.changes }; // unsent edits win
+      setCategories(list.data);
       setAd(merged);
       setPlace({
         name: merged.location ?? "",
@@ -42,6 +47,7 @@ export default function EditAd() {
     await saveEdit(id, {
       title: String(data.get("title")),
       price: Number(data.get("price")),
+      category_id: String(data.get("category")),
       location: place.name.trim(),
       latitude: place.latitude,
       longitude: place.longitude,
@@ -72,6 +78,13 @@ export default function EditAd() {
         <label className="block">
           Price (₹)
           <input name="price" type="number" min="1" step="any" required defaultValue={ad.price} className={field} />
+        </label>
+        <label className="block">
+          Category
+          <select name="category" required defaultValue={ad.category_id ?? ""} className={field}>
+            <option value="" disabled>Choose one</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
         </label>
         <div>
           <p className="mb-1">Location</p>
