@@ -13,6 +13,7 @@ const noPlace: Place = { name: '', latitude: null, longitude: null }
 export default function NewAd() {
   const [photos, setPhotos] = useState<File[]>([])
   const [place, setPlace] = useState<Place>(noPlace)
+  const [saving, setSaving] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -41,12 +42,14 @@ export default function NewAd() {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const form = e.currentTarget
-    const data = new FormData(form)
+    const data = new FormData(e.currentTarget)
+    const id = crypto.randomUUID() // stays the same if an upload is retried
+    setSaving(true)
 
+    // 1. save on the device first
     try {
       await db.pendingAds.add({
-        id: crypto.randomUUID(), // stays the same if an upload is retried
+        id,
         title: String(data.get('title')),
         price: Number(data.get('price')),
         category: String(data.get('category')),
@@ -57,14 +60,18 @@ export default function NewAd() {
         photos,
         createdAt: Date.now(),
       })
-      form.reset()
-      setPhotos([])
-      setPlace(noPlace)
-      syncPendingAds()
-      alert('Ad saved on this device')
     } catch {
-      alert('Could not save the ad. Please try again.')
+      setSaving(false)
+      return alert('Could not save the ad. Please try again.')
     }
+
+    // 2. upload now if possible
+    if (navigator.onLine) await syncPendingAds().catch(console.error)
+
+    // 3. gone from the queue means it uploaded
+    const waiting = await db.pendingAds.get(id)
+    if (waiting) alert('Ad saved on this device. It will upload automatically.')
+    navigate(waiting ? '/' : `/ads/${id}`, { replace: true })
   }
 
   return (
@@ -102,8 +109,9 @@ export default function NewAd() {
         <textarea name="description" rows={4} className={field} />
       </label>
 
-      <button type="submit" className="w-full rounded-lg bg-teal-700 p-3 font-semibold text-white">
-        Post ad
+      <button type="submit" disabled={saving}
+        className="w-full rounded-lg bg-teal-700 p-3 font-semibold text-white disabled:opacity-50">
+        {saving ? 'Posting...' : 'Post ad'}
       </button>
     </form>
   )
