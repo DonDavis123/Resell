@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import EditPhotos from "../components/EditPhotos";
 import LocationPicker, { type Place } from "../components/LocationPicker";
 import { supabase } from "../lib/supabase";
 import { saveEdit } from "../lib/sync";
@@ -50,6 +51,7 @@ export default function EditAd() {
     navigate("/my-ads");
   }
 
+  // keep this: nothing below runs until the ad has loaded
   if (!ad)
     return (
       <div className="p-4">
@@ -59,32 +61,35 @@ export default function EditAd() {
     );
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-md space-y-4 p-4">
-      <Link to="/profile" className="text-teal-700">← Back</Link>
-      <h1 className="text-2xl font-bold">Edit ad</h1>
-      <label className="block">
-        Title
-        <input name="title" required maxLength={80} defaultValue={ad.title} className={field} />
-      </label>
-      <label className="block">
-        Price (₹)
-        <input name="price" type="number" min="1" step="any" required defaultValue={ad.price} className={field} />
-      </label>
-      <div>
-        <p className="mb-1">Location</p>
-        <LocationPicker value={place} onChange={setPlace} />
-      </div>
-      <label className="block">
-        Description
-        <textarea name="description" rows={4} defaultValue={ad.description} className={field} />
-      </label>
-      <label className="flex items-center gap-2">
-        <input type="checkbox" name="sold" defaultChecked={ad.status === "sold"} />
-        Sold
-      </label>
-      <button type="submit" className="w-full rounded-lg bg-teal-700 p-3 font-semibold text-white">
-        Save changes
-      </button>
-    </form>
+    <>
+      <form onSubmit={handleSubmit} className="mx-auto max-w-md space-y-4 p-4">
+        <Link to="/profile" className="text-teal-700">← Back</Link>
+        <h1 className="text-2xl font-bold">Edit ad</h1>
+        <label className="block">
+          Title
+          <input name="title" required maxLength={80} defaultValue={ad.title} className={field} />
+        </label>
+        <label className="block">
+          Price (₹)
+          <input name="price" type="number" min="1" step="any" required defaultValue={ad.price} className={field} />
+        </label>
+        <div>
+          <p className="mb-1">Location</p>
+          <LocationPicker value={place} onChange={setPlace} />
+        </div>
+        <label className="block">
+          Description
+          <textarea name="description" rows={4} defaultValue={ad.description} className={field} />
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" name="sold" defaultChecked={ad.status === "sold"} />
+          Sold
+        </label>
+        <button type="submit" className="w-full rounded-lg bg-teal-700 p-3 font-semibold text-white">
+          Save changes
+        </button>
+      </form>
+      <EditPhotos adId={id} />
+    </>
   );
 }
