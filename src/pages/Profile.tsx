@@ -78,12 +78,9 @@ export default function Profile() {
         My Ads
       </Link>
 
-      {isAdmin && (
-        <Link
-          to="/admin"
-          className="block rounded-lg border border-slate-300 p-3 font-semibold"
-        >
-          Reported ads (Admin)
+            {isAdmin && (
+        <Link to="/admin" className={`${button} font-bold`}>
+          Admin functions
         </Link>
       )}
       <Link to="/chats" className={button}>

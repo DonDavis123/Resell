@@ -34,7 +34,8 @@ export default function NewAd() {
         const blob = await res.blob()
         return new File([blob], `shared-${i + 1}.jpg`, { type: blob.type })
       }))
-      setPhotos(await Promise.all(files.map((file) => compressImage(file))))
+      if (files.length > 5) alert('Only 5 photos are allowed. The first 5 were added.')
+      setPhotos(await Promise.all(files.slice(0, 5).map((file) => compressImage(file))))
       await caches.delete('shared-photos')
     }
     loadShared()

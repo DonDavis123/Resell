@@ -31,7 +31,12 @@ export default function EditPhotos({ adId }: { adId: string }) {
 
   async function pick(e: ChangeEvent<HTMLInputElement>) {
     const input = e.target
-    const files = Array.from(input.files ?? []).slice(0, 5 - total)
+    const chosen = Array.from(input.files ?? [])
+    const space = 5 - total
+    if (chosen.length > space) {
+      alert(`Only 5 photos are allowed. You can add ${space} more, so only the first ${space} will be added.`)
+    }
+    const files = chosen.slice(0, space)
     input.value = '' // lets the same photo be picked again
     try {
       const small = await Promise.all(files.map(f => compressImage(f)))

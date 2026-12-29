@@ -27,15 +27,19 @@ function Thumb({ file }: { file: File }) {
 
 export default function ImageUploader({ files, onChange }: Props) {
   async function addFiles(e: ChangeEvent<HTMLInputElement>) {
-    const picked = Array.from(e.target.files ?? []).slice(
-      0,
-      MAX - files.length,
-    );
+    const chosen = Array.from(e.target.files ?? []);
     e.target.value = ""; // lets you pick the same photo again
+
+    const space = MAX - files.length;
+    if (chosen.length > space) {
+      alert(
+        `Only ${MAX} photos are allowed. Only the first ${space} of the ${chosen.length} you picked will be added.`,
+      );
+    }
 
     try {
       const smaller = await Promise.all(
-        picked.map((file) => compressImage(file)),
+        chosen.slice(0, space).map((file) => compressImage(file)),
       );
       onChange([...files, ...smaller]);
     } catch {
