@@ -2,9 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import ImageUploader from '../components/ImageUploader'
 import LocationPicker, { type Place } from '../components/LocationPicker'
-import { useCategories } from '../lib/useCategories'
 import { db } from '../db'
 import { syncPendingAds } from '../lib/sync'
+import { useCategories } from '../lib/useCategories'
 import { compressImage } from '../utils/imageHelpers'
 import { checkAd } from '../utils/validateAd'
 
@@ -48,6 +48,7 @@ export default function NewAd() {
     const data = new FormData(e.currentTarget)
     const problem = checkAd(data, place.name)
     if (problem) return alert(problem)
+
     const id = crypto.randomUUID() // stays the same if an upload is retried
     setSaving(true)
 
@@ -75,7 +76,11 @@ export default function NewAd() {
 
     // 3. gone from the queue means it uploaded
     const waiting = await db.pendingAds.get(id)
-    if (waiting) alert('Ad saved on this device. It will upload automatically.')
+    if (waiting) {
+      alert(waiting.error
+        ? `Upload failed: ${waiting.error}. See Sync Status.`
+        : 'Ad saved on this device. It will upload automatically.')
+    }
     navigate(waiting ? '/' : `/ads/${id}`, { replace: true })
   }
 
@@ -93,7 +98,7 @@ export default function NewAd() {
 
       <label className="block">
         Price (₹)
-        <input name="price" type="number" min="1" required className={field} max={10000000}/>
+        <input name="price" type="number" min="1" max={10000000} required className={field} />
       </label>
 
       <label className="block">
@@ -111,7 +116,7 @@ export default function NewAd() {
 
       <label className="block">
         Description
-        <textarea name="description" rows={4} className={field} maxLength={1000} />
+        <textarea name="description" rows={4} maxLength={1000} className={field} />
       </label>
 
       <button type="submit" disabled={saving}
