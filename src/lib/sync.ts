@@ -51,11 +51,15 @@ export async function syncPendingAds() {
 
     for (const ad of await db.pendingAds.toArray()) {
       try {
+        await db.pendingAds.update(ad.id, { error: undefined }) // clear the old error
         await uploadAd(ad, userId)
         await db.pendingAds.delete(ad.id) // only after everything uploaded
       } catch (error) {
         console.error('Upload failed:', ad.title, error)
-        await db.pendingAds.update(ad.id, { uploaded: undefined }) // back to "Waiting"
+        await db.pendingAds.update(ad.id, {
+          uploaded: undefined, // back to "Waiting"
+          error: (error as { message?: string }).message ?? String(error),
+        })
       }
     }
 

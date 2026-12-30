@@ -12,6 +12,7 @@ export type PendingAd = {
   photos: File[]
   createdAt: number
   uploaded?: number // photos uploaded so far, only set while uploading
+  error?: string
 }
 
 export const AVAILABLE = 'active' // must match the status of an unsold ad
