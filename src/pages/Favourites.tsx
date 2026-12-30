@@ -1,29 +1,9 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { supabase } from '../lib/supabase'
-
-type Item = { id: string; title: string; price: number; location: string | null }
+import { useFavourites } from '../lib/useFavourites'
 
 export default function Favourites() {
-  const [items, setItems] = useState<Item[]>()
-
-  useEffect(() => {
-    supabase
-      .from('favourites')
-      .select('ad_id, ads(id, title, price, location)')
-      .order('created_at', { ascending: false })
-      .then(({ data, error }) => {
-        if (error) { console.error(error.message); return setItems([]) }
-        const rows = data as unknown as { ads: Item | null }[]
-        setItems(rows.map(r => r.ads).filter((a): a is Item => a !== null))
-      })
-  }, [])
-
-  async function remove(id: string) {
-    setItems(list => list?.filter(i => i.id !== id))
-    const { error } = await supabase.from('favourites').delete().eq('ad_id', id)
-    if (error) console.error('Remove failed:', error.message)
-  }
+  // saved on this device first, so the list also works offline
+  const { items, toggle } = useFavourites()
 
   return (
     <main className="mx-auto max-w-md p-4">
@@ -36,8 +16,9 @@ export default function Favourites() {
             <Link to={`/ads/${ad.id}`}>
               <p className="font-semibold">{ad.title}</p>
               <p>₹{ad.price} · {ad.location}</p>
+              {ad.waiting && <p className="text-sm text-amber-700">Waiting to sync</p>}
             </Link>
-            <button type="button" onClick={() => remove(ad.id)}
+            <button type="button" onClick={() => toggle(ad)}
               aria-label={`Remove ${ad.title} from favourites`} className="p-2 text-2xl text-red-600">♥</button>
           </li>
         ))}

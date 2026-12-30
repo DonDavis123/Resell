@@ -1,43 +1,33 @@
-import { useCallback, useEffect, useState } from 'react'
-import { supabase } from './supabase'
+import { useEffect, useMemo } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../db'
+import { refreshFavourites, toggleFavourite } from './favourites'
 
 export function useFavourites() {
-  const [ids, setIds] = useState<Set<string>>(new Set())
+  // the server list with the not-yet-synced taps applied on top
+  const list = useLiveQuery(async () => {
+    const userId = localStorage.getItem('uid')
+    const [saved, pending] = await Promise.all([db.favourites.toArray(), db.pendingFavourites.toArray()])
+
+    const merged = new Map(
+      saved.filter(f => f.userId === userId).map(f => [f.id, { ...f, waiting: false }]),
+    )
+    for (const p of pending.filter(p => p.userId === userId)) {
+      if (p.saved) merged.set(p.id, { ...p.ad, userId: p.userId, addedAt: p.savedAt, waiting: true })
+      else merged.delete(p.id)
+    }
+    return [...merged.values()].sort((a, b) => b.addedAt - a.addedAt) // newest first
+  })
 
   useEffect(() => {
-    let alive = true
-    supabase.from('favourites').select('ad_id').then(({ data, error }) => {
-      if (error) return console.error('Load favourites failed:', error.message)
-      if (alive) setIds(new Set(data.map(r => r.ad_id as string)))
-    })
-    return () => { alive = false }
+    const refresh = () => { refreshFavourites().catch(console.error) }
+    refresh()
+    window.addEventListener('online', refresh)
+    return () => window.removeEventListener('online', refresh)
   }, [])
 
-  const toggle = useCallback(async (adId: string) => {
-    const { data } = await supabase.auth.getSession()
-    const userId = data.session?.user.id
-    if (!userId) return
+  const ids = useMemo(() => new Set(list?.map(f => f.id)), [list])
+  const items = useMemo(() => list?.filter(f => f.title), [list]) // undefined while loading
 
-    const wasSaved = ids.has(adId)
-    const flip = (on: boolean) =>
-      setIds(prev => {
-        const next = new Set(prev)
-        if (on) next.add(adId); else next.delete(adId)
-        return next
-      })
-
-    flip(!wasSaved) // update the heart immediately
-
-    const { error } = wasSaved
-      ? await supabase.from('favourites').delete().eq('ad_id', adId).eq('user_id', userId)
-      : await supabase.from('favourites').insert({ user_id: userId, ad_id: adId })
-
-    // 23505 = already saved (double tap), not a real failure
-    if (error && error.code !== '23505') {
-      console.error('Favourite failed:', error.message)
-      flip(wasSaved) // put the heart back
-    }
-  }, [ids])
-
-  return { ids, toggle }
+  return { ids, items, toggle: toggleFavourite }
 }
