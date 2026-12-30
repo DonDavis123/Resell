@@ -87,7 +87,7 @@ Changes are saved in IndexedDB first and uploaded later.
 
 ![Web app manifest](docs/manifest.png)
 
-![Manifest icons](docs/manifest-icons.png)
+![Shortcuts and screenshots](docs/manifest-shortcuts.png)
 
 ## Known limitations
 
