@@ -5,6 +5,7 @@ import LocationPicker, { type Place } from "../components/LocationPicker";
 import { supabase } from "../lib/supabase";
 import { saveEdit } from "../lib/sync";
 import { AVAILABLE, db, type AdChanges } from "../db";
+import { checkAd } from '../utils/validateAd'
 
 const field = "mt-1 w-full rounded-lg border border-gray-300 p-3";
 
@@ -44,14 +45,16 @@ export default function EditAd() {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    const problem = checkAd(data, place.name)
+    if (problem) return alert(problem)
     await saveEdit(id, {
-      title: String(data.get("title")),
+      title: String(data.get('title')).trim(),
       price: Number(data.get("price")),
       category_id: String(data.get("category")),
       location: place.name.trim(),
       latitude: place.latitude,
       longitude: place.longitude,
-      description: String(data.get("description")),
+      description: String(data.get('description')).trim(),
       status: data.get("sold") ? "sold" : AVAILABLE,
     });
     navigate("/my-ads");
@@ -77,7 +80,7 @@ export default function EditAd() {
         </label>
         <label className="block">
           Price (₹)
-          <input name="price" type="number" min="1" step="any" required defaultValue={ad.price} className={field} />
+          <input name="price" type="number" min="1" step="any" required defaultValue={ad.price} className={field} max={10000000}/>
         </label>
         <label className="block">
           Category
@@ -92,7 +95,7 @@ export default function EditAd() {
         </div>
         <label className="block">
           Description
-          <textarea name="description" rows={4} defaultValue={ad.description} className={field} />
+          <textarea name="description" rows={4} defaultValue={ad.description} className={field} maxLength={1000} />
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" name="sold" defaultChecked={ad.status === "sold"} />

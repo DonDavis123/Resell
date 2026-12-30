@@ -6,6 +6,7 @@ import { useCategories } from '../lib/useCategories'
 import { db } from '../db'
 import { syncPendingAds } from '../lib/sync'
 import { compressImage } from '../utils/imageHelpers'
+import { checkAd } from '../utils/validateAd'
 
 const field = 'mt-1 w-full rounded-lg border border-gray-300 p-3'
 const noPlace: Place = { name: '', latitude: null, longitude: null }
@@ -45,6 +46,8 @@ export default function NewAd() {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const data = new FormData(e.currentTarget)
+    const problem = checkAd(data, place.name)
+    if (problem) return alert(problem)
     const id = crypto.randomUUID() // stays the same if an upload is retried
     setSaving(true)
 
@@ -52,13 +55,13 @@ export default function NewAd() {
     try {
       await db.pendingAds.add({
         id,
-        title: String(data.get('title')),
+        title: String(data.get('title')).trim(),
         price: Number(data.get('price')),
         category: String(data.get('category')),
         location: place.name.trim(),
         latitude: place.latitude,
         longitude: place.longitude,
-        description: String(data.get('description')),
+        description: String(data.get('description')).trim(),
         photos,
         createdAt: Date.now(),
       })
@@ -90,7 +93,7 @@ export default function NewAd() {
 
       <label className="block">
         Price (₹)
-        <input name="price" type="number" min="1" required className={field} />
+        <input name="price" type="number" min="1" required className={field} max={10000000}/>
       </label>
 
       <label className="block">
@@ -108,7 +111,7 @@ export default function NewAd() {
 
       <label className="block">
         Description
-        <textarea name="description" rows={4} className={field} />
+        <textarea name="description" rows={4} className={field} maxLength={1000} />
       </label>
 
       <button type="submit" disabled={saving}
