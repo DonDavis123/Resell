@@ -86,7 +86,7 @@ export default function Home() {
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4 2xl:grid-cols-5">
           {shown.map(p => (
-            <ProductCard key={p.id} product={p} saved={saved.has(p.id)} onToggle={() => toggle(p.id)} />
+            <ProductCard key={p.id} product={p} saved={saved.has(p.id)} onToggle={() => toggle({ id: p.id, title: p.title, price: p.price, location: p.area })} />
           ))}
         </div>
         {shown.length === 0 && <p className="py-12 text-center text-slate-500">No items here yet. Try another search, category or distance.</p>}

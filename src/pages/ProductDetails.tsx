@@ -22,7 +22,7 @@ const card = 'rounded-2xl border border-slate-200 bg-white p-4'
 export default function ProductDetails() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
-  const { key } = useLocation()
+  const { key } = useLocation()  
   const [ad, setAd] = useState<Details>()
   const [userId, setUserId] = useState<string>()
   const [photo, setPhoto] = useState(0)
