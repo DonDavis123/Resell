@@ -22,7 +22,7 @@ const card = 'rounded-2xl border border-slate-200 bg-white p-4'
 export default function ProductDetails() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
-  const { key } = useLocation()  
+  const { key } = useLocation()
   const [ad, setAd] = useState<Details>()
   const [userId, setUserId] = useState<string>()
   const [photo, setPhoto] = useState(0)
@@ -41,7 +41,9 @@ export default function ProductDetails() {
   }, [id])
 
   async function startChat() {
-    if (!ad || !userId) return
+    if (!ad) return
+    if (!userId) return navigate('/login') // guests must log in first
+
     let { data, error } = await supabase.from('chats').select('id')
       .eq('ad_id', id).eq('buyer_id', userId).limit(1).maybeSingle()
 
@@ -118,9 +120,9 @@ export default function ProductDetails() {
               <button type="button" onClick={startChat} className="w-full rounded-xl bg-teal-800 p-3 font-bold text-white">
                 Chat with seller
               </button>
-              
             )}
-            <ReportButton adId={id} />
+
+            {userId && <ReportButton adId={id} />}
           </div>
         </div>
       )}

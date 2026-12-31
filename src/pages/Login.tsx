@@ -18,6 +18,11 @@ export default function Login({ isSignUp = false }: { isSignUp?: boolean }) {
   const [busy, setBusy] = useState(false)
   const navigate = useNavigate()
 
+  function goBack() {
+    if (window.history.state?.idx > 0) navigate(-1)
+    else navigate('/')
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (isSignUp) {
@@ -50,6 +55,7 @@ export default function Login({ isSignUp = false }: { isSignUp?: boolean }) {
   return (
     <main className="grid min-h-screen place-items-center px-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow">
+        <button type="button" onClick={goBack} className="text-teal-700">← Back</button>
         <h1 className="text-2xl font-extrabold text-teal-800">{isSignUp ? 'Create account' : 'Log in to ReSell'}</h1>
         {isSignUp && (
           <input className={field} type="text" required maxLength={50} autoComplete="name" aria-label="Name" placeholder="Name"
@@ -77,7 +83,7 @@ export default function Login({ isSignUp = false }: { isSignUp?: boolean }) {
           {busy ? 'Please wait' : isSignUp ? 'Sign up' : 'Log in'}
         </button>
         <p role="status" className="text-sm text-rose-700">{message}</p>
-        <Link to={isSignUp ? '/login' : '/signup'} className="block text-sm underline">
+        <Link to={isSignUp ? '/login' : '/signup'} replace className="block text-sm underline">
           {isSignUp ? 'I already have an account' : 'Create a new account'}
         </Link>
       </form>
