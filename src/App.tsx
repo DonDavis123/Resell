@@ -6,7 +6,6 @@ import { syncPendingAds } from "./lib/sync";
 import UpdatePrompt from "./components/UpdatePrompt";
 import PendingSync from "./components/PendingSync";
 import Home from "./pages/Home";
-import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import NewAd from "./pages/NewAd";
 import MyAds from "./pages/MyAds";
@@ -59,7 +58,7 @@ export default function App() {
         <Route path="/chat/:chatId" element={privately(<Chat />)} />
         <Route path="/admin" element={privately(<AdminReports />)} />
 
-        <Route path="*" element={session ? <Home /> : <Landing />} />
+        <Route path="*" element={session ? <Home key="user" /> : <Home key="guest" guest />} />
       </Routes>
       <UpdatePrompt />
       {session && <PendingSync />}
