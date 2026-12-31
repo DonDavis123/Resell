@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import type { Product } from '../types'
 
-function cached(): Product[] {
-  try { return JSON.parse(localStorage.getItem('feed') ?? '[]') as Product[] } catch { return [] }
+function cached(key: string): Product[] {
+  try { return JSON.parse(localStorage.getItem(key) ?? '[]') as Product[] } catch { return [] }
 }
 
-export function useAds(search: string) {
-  const [ads, setAds] = useState(cached)
+export function useAds(search: string, guest = false) {
+  // guests see every ad, so keep their cache apart from the logged-in one
+  const cacheKey = guest ? 'feed:guest' : 'feed'
+  const [ads, setAds] = useState(() => cached(cacheKey))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -17,13 +19,14 @@ export function useAds(search: string) {
     const timer = setTimeout(async () => {
       const { data: auth } = await supabase.auth.getSession()
       const userId = auth.session?.user.id
-      if (!userId || controller.signal.aborted) return
+      if (controller.signal.aborted) return
 
       let query = supabase.from('ads')
         .select('id, seller_id, title, price, location, latitude, longitude, created_at, categories(name), ad_images(image_url)')
         .eq('status', 'active') // hide sold ads
-        .neq('seller_id', userId) // hide my own ads
         .order('created_at', { ascending: false })
+
+      if (userId) query = query.neq('seller_id', userId) // hide my own ads
 
       // every word must appear in the title or the location
       for (const w of words) query = query.or(`title.ilike."%${w}%",location.ilike."%${w}%"`)
@@ -34,7 +37,7 @@ export function useAds(search: string) {
       if (error) {
         console.error(error.message)
         // offline or failed: search the cached ads instead
-        setAds(cached().filter(p => words.every(w => `${p.title} ${p.area}`.toLowerCase().includes(w))))
+        setAds(cached(cacheKey).filter(p => words.every(w => `${p.title} ${p.area}`.toLowerCase().includes(w))))
         return
       }
 
@@ -66,7 +69,7 @@ export function useAds(search: string) {
       setAds(list)
       // cache only the full list, not search results
       if (words.length === 0) {
-        try { localStorage.setItem('feed', JSON.stringify(list)) } catch { /* storage full */ }
+        try { localStorage.setItem(cacheKey, JSON.stringify(list)) } catch { /* storage full */ }
       }
     }, 300)
 
@@ -74,7 +77,7 @@ export function useAds(search: string) {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [search])
+  }, [search, cacheKey])
 
   return ads
 }

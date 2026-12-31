@@ -3,15 +3,15 @@ import { Link } from 'react-router'
 import { Search, Plus, MapPin, User, X } from 'lucide-react'
 import LocationPicker, { type Place } from './LocationPicker'
 
-
 interface NavbarProps {
   search: string
   onSearch: (value: string) => void
   place: Place
   onPlaceChange: (place: Place) => void
+  guest?: boolean
 }
 
-export default function Navbar({ search, onSearch, place, onPlaceChange }: NavbarProps) {
+export default function Navbar({ search, onSearch, place, onPlaceChange, guest = false }: NavbarProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [draft, setDraft] = useState<Place>(place)
 
@@ -27,7 +27,6 @@ export default function Navbar({ search, onSearch, place, onPlaceChange }: Navba
     onPlaceChange(next)
     dialog.current?.close()
   }
-
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
@@ -47,12 +46,21 @@ export default function Navbar({ search, onSearch, place, onPlaceChange }: Navba
             className="w-full bg-transparent outline-none" />
         </label>
         <div className="hidden items-center gap-3 md:flex">
-          <Link to="/new" className="flex items-center gap-2 rounded-xl bg-teal-800 px-5 py-2.5 font-bold text-white hover:bg-teal-900">
-            <Plus size={18} aria-hidden="true" /> Sell item
-          </Link>
-          <Link to="/profile" className="flex items-center gap-2 rounded-xl px-3 py-2.5 font-semibold hover:bg-slate-100">
-            <User size={18} aria-hidden="true" /> Profile
-          </Link>
+          {guest ? (
+            <>
+              <Link to="/login" className="rounded-xl px-3 py-2.5 font-semibold hover:bg-slate-100">Log in</Link>
+              <Link to="/signup" className="rounded-xl bg-teal-800 px-5 py-2.5 font-bold text-white hover:bg-teal-900">Sign up</Link>
+            </>
+          ) : (
+            <>
+              <Link to="/new" className="flex items-center gap-2 rounded-xl bg-teal-800 px-5 py-2.5 font-bold text-white hover:bg-teal-900">
+                <Plus size={18} aria-hidden="true" /> Sell item
+              </Link>
+              <Link to="/profile" className="flex items-center gap-2 rounded-xl px-3 py-2.5 font-semibold hover:bg-slate-100">
+                <User size={18} aria-hidden="true" /> Profile
+              </Link>
+            </>
+          )}
         </div>
       </nav>
 
